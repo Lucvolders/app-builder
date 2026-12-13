@@ -1,0 +1,164 @@
+{
+  "format": "wai-studio-project",
+  "version": 8,
+  "name": "Internet-Radio",
+  "screens": [
+    {
+      "id": "screen1",
+      "name": "Screen 1",
+      "bg": "#865e3c",
+      "components": [
+        {
+          "type": "button",
+          "x": 50,
+          "y": 400,
+          "w": 130,
+          "h": 42,
+          "z": 0,
+          "text": "NPO Radio 1",
+          "style": {
+            "bg": "#4da3ff",
+            "color": "#000000",
+            "radius": "15px",
+            "fontSize": "14px",
+            "bold": true
+          },
+          "id": "button1"
+        },
+        {
+          "type": "label",
+          "x": 110,
+          "y": 50,
+          "w": 190,
+          "h": 196,
+          "z": 1,
+          "text": "📻️",
+          "style": {
+            "color": "#223",
+            "fontSize": "150px"
+          },
+          "id": "label1"
+        },
+        {
+          "type": "label",
+          "x": 51,
+          "y": 27,
+          "w": 310,
+          "h": 52,
+          "z": 2,
+          "text": "Internet Radio",
+          "style": {
+            "color": "#ffffff",
+            "fontSize": "35px",
+            "align": "center",
+            "bold": true
+          },
+          "id": "label2"
+        },
+        {
+          "type": "button",
+          "x": 50,
+          "y": 470,
+          "w": 130,
+          "h": 42,
+          "z": 3,
+          "text": "NPO Radio 2",
+          "style": {
+            "bg": "#4da3ff",
+            "color": "#000000",
+            "radius": "15px",
+            "fontSize": "14px",
+            "bold": true
+          },
+          "id": "button2"
+        },
+        {
+          "type": "button",
+          "x": 50,
+          "y": 540,
+          "w": 130,
+          "h": 42,
+          "z": 4,
+          "text": "NPO Radio 5",
+          "style": {
+            "bg": "#4da3ff",
+            "color": "#000000",
+            "radius": "15px",
+            "fontSize": "14px",
+            "bold": true
+          },
+          "id": "button3"
+        },
+        {
+          "type": "button",
+          "x": 40,
+          "y": 284,
+          "w": 83,
+          "h": 82,
+          "z": 5,
+          "text": "Pauze",
+          "style": {
+            "bg": "#ff7800",
+            "color": "#000000",
+            "radius": "100px",
+            "fontSize": "14px",
+            "bold": true,
+            "bw": "2px",
+            "bc": "#000000",
+            "bs": "solid"
+          },
+          "id": "button4"
+        },
+        {
+          "type": "button",
+          "x": 150,
+          "y": 290,
+          "w": 81,
+          "h": 78,
+          "z": 6,
+          "text": "Doorgaan",
+          "style": {
+            "bg": "#2ec27e",
+            "color": "#000000",
+            "radius": "100px",
+            "fontSize": "14px",
+            "bold": true,
+            "bw": "2px",
+            "bs": "solid",
+            "bc": "#000000"
+          },
+          "id": "button5"
+        },
+        {
+          "type": "button",
+          "x": 280,
+          "y": 290,
+          "w": 81,
+          "h": 78,
+          "z": 7,
+          "text": "Stop",
+          "style": {
+            "bg": "#ff0000",
+            "color": "#000000",
+            "radius": "100px",
+            "fontSize": "14px",
+            "bold": true,
+            "bw": "2px",
+            "bs": "solid",
+            "bc": "#000000"
+          },
+          "id": "button6"
+        }
+      ]
+    }
+  ],
+  "screen": 0,
+  "screenSeq": 2,
+  "device": {
+    "type": "phone",
+    "w": 390,
+    "h": 780
+  },
+  "extensions": [],
+  "workspaceXml": "<xml xmlns=\"https://developers.google.com/blockly/xml\"><variables><variable id=\"OKmkz1m)CaJ$925I2-B_\">playing</variable></variables><block type=\"app_start\" id=\"JFgEUpGEuqP[nYyozM6+\" x=\"108\" y=\"-228\"><statement name=\"DO\"><block type=\"variables_set\" id=\"DU{e`LPqc8UKuSa.W3(m\"><field name=\"VAR\" id=\"OKmkz1m)CaJ$925I2-B_\">playing</field><value name=\"VALUE\"><block type=\"math_number\" id=\"Zl.ZUwW/Wj}@M8rEH;;m\"><field name=\"NUM\">0</field></block></value></block></statement></block><block type=\"ev_click\" id=\"bf4h^kL`o_8lOMJ3I?A`\" x=\"84\" y=\"-12\"><field name=\"COMP\">button1</field><statement name=\"DO\"><block type=\"variables_set\" id=\"P#dM]MVI[W64CyLg#L5-\"><field name=\"VAR\" id=\"OKmkz1m)CaJ$925I2-B_\">playing</field><value name=\"VALUE\"><block type=\"math_number\" id=\"2[tIi2Pw/J5op1(B6y~1\"><field name=\"NUM\">1</field></block></value><next><block type=\"snd_stop\" id=\"`R3%g5UzAa=S8bAga{S6\"><field name=\"NAME\">music2</field><next><block type=\"snd_stop\" id=\"oGxpv%E:Q!x*@_z#NG}`\"><field name=\"NAME\">music3</field><next><block type=\"snd_play\" id=\"5bk;5}Fc;Y^;!h!9+$Q=\"><field name=\"NAME\">music1</field><value name=\"URL\"><block type=\"text\" id=\"dm5cL{V_jnAsu/xmmC2I\"><field name=\"TEXT\">https://icecast.omroep.nl/radio1-sb-mp3</field></block></value><value name=\"LOOP\"><block type=\"logic_boolean\" id=\"%`(P=glj@EYX17w3_8ko\"><field name=\"BOOL\">TRUE</field></block></value></block></next></block></next></block></next></block></statement></block><block type=\"ev_click\" id=\"0I5FU0rQg8cn=g@2]Gsk\" x=\"95\" y=\"228\"><field name=\"COMP\">button2</field><statement name=\"DO\"><block type=\"variables_set\" id=\"$FOqq1y*[!kP`_W^LA}2\"><field name=\"VAR\" id=\"OKmkz1m)CaJ$925I2-B_\">playing</field><value name=\"VALUE\"><block type=\"math_number\" id=\"FX]*KmgJ;k_h/w9UMY9{\"><field name=\"NUM\">2</field></block></value><next><block type=\"snd_stop\" id=\"[sl*k84`kdi,^JY$g#qF\"><field name=\"NAME\">music1</field><next><block type=\"snd_stop\" id=\"Wk-g_+qH/KkF%C4LxM;o\"><field name=\"NAME\">music3</field><next><block type=\"snd_play\" id=\"co7[X@V5|:*(]K:YeFPW\"><field name=\"NAME\">music2</field><value name=\"URL\"><block type=\"text\" id=\"@|7QMG~_,YyR2S45Dbz+\"><field name=\"TEXT\">https://icecast.omroep.nl/radio2-bb-mp3</field></block></value><value name=\"LOOP\"><block type=\"logic_boolean\" id=\"135SvlP+uOvvt1qto40W\"><field name=\"BOOL\">TRUE</field></block></value></block></next></block></next></block></next></block></statement></block><block type=\"ev_click\" id=\"z0=jQ}+TDyW}Q!gPCI=i\" x=\"84\" y=\"468\"><field name=\"COMP\">button3</field><statement name=\"DO\"><block type=\"variables_set\" id=\"`HXWDb,kzcuHK%1Q]nC@\"><field name=\"VAR\" id=\"OKmkz1m)CaJ$925I2-B_\">playing</field><value name=\"VALUE\"><block type=\"math_number\" id=\"dy$Dx?]6DAWD+I,d#oj6\"><field name=\"NUM\">3</field></block></value><next><block type=\"snd_stop\" id=\"!0.aMm;EtJGzvNj1Yumv\"><field name=\"NAME\">music1</field><next><block type=\"snd_stop\" id=\"m{AF|j+d;9NS%=p~!/$_\"><field name=\"NAME\">music2</field><next><block type=\"snd_play\" id=\"D#psf+.kj8M#,sm|u4u_\"><field name=\"NAME\">music3</field><value name=\"URL\"><block type=\"text\" id=\"0g{}PpvM9{,NZv[G__s)\"><field name=\"TEXT\">https://icecast.omroep.nl/radio5-sb-mp3</field></block></value><value name=\"LOOP\"><block type=\"logic_boolean\" id=\"u7y$67BH3j?AecySY*2S\"><field name=\"BOOL\">TRUE</field></block></value></block></next></block></next></block></next></block></statement></block><block type=\"ev_click\" id=\".rmhh!lYq?5%^!BIyo53\" x=\"84\" y=\"708\"><field name=\"COMP\">button4</field><statement name=\"DO\"><block type=\"controls_if\" id=\"Sx+*dF}EUsOD|GcXZ2$*\"><mutation elseif=\"1\" else=\"1\"></mutation><value name=\"IF0\"><block type=\"logic_compare\" id=\"}fMGBN?oCz~|o1P!50(l\"><field name=\"OP\">EQ</field><value name=\"A\"><block type=\"variables_get\" id=\"[|)*7wE)(17_/^,eVDy_\"><field name=\"VAR\" id=\"OKmkz1m)CaJ$925I2-B_\">playing</field></block></value><value name=\"B\"><block type=\"math_number\" id=\"2pH`xV]/?XwiKXBZulGX\"><field name=\"NUM\">1</field></block></value></block></value><statement name=\"DO0\"><block type=\"snd_pause\" id=\"srbs+R].uaqYTSM)o*n$\"><field name=\"NAME\">music1</field></block></statement><value name=\"IF1\"><block type=\"logic_compare\" id=\"fnaFqe:jv2NlQ=A4t~CI\"><field name=\"OP\">EQ</field><value name=\"A\"><block type=\"variables_get\" id=\"3zwSk9coB5TJit_.9`d[\"><field name=\"VAR\" id=\"OKmkz1m)CaJ$925I2-B_\">playing</field></block></value><value name=\"B\"><block type=\"math_number\" id=\"%pT-nQN3.%:T7z/[xg1_\"><field name=\"NUM\">2</field></block></value></block></value><statement name=\"DO1\"><block type=\"snd_pause\" id=\"BJ/95],UQJmsa)sj=Dra\"><field name=\"NAME\">music2</field></block></statement><statement name=\"ELSE\"><block type=\"snd_pause\" id=\"jmm2fa_Uo#,[v=:f7F|#\"><field name=\"NAME\">music3</field></block></statement></block></statement></block><block type=\"ev_click\" id=\"wDyA0`yL3%%|eks[zg[1\" x=\"84\" y=\"1020\"><field name=\"COMP\">button5</field><statement name=\"DO\"><block type=\"controls_if\" id=\"y2K[Eow7jTCLDVN)BV;F\"><mutation elseif=\"1\" else=\"1\"></mutation><value name=\"IF0\"><block type=\"logic_compare\" id=\"Eb2/m*@l4ZiSS|:WaT,+\"><field name=\"OP\">EQ</field><value name=\"A\"><block type=\"variables_get\" id=\"-H$S8AC7Cdg[+FbGHy[P\"><field name=\"VAR\" id=\"OKmkz1m)CaJ$925I2-B_\">playing</field></block></value><value name=\"B\"><block type=\"math_number\" id=\"_Y*3utMh[*:^Pa)otT4k\"><field name=\"NUM\">1</field></block></value></block></value><statement name=\"DO0\"><block type=\"snd_resume\" id=\"wuc2si2`Mb:^*JM)k_`a\"><field name=\"NAME\">music1</field></block></statement><value name=\"IF1\"><block type=\"logic_compare\" id=\"@foveGp;+l@i4W?^5],:\"><field name=\"OP\">EQ</field><value name=\"A\"><block type=\"variables_get\" id=\"Tx+)s5lr4oyi]}p!Gu1#\"><field name=\"VAR\" id=\"OKmkz1m)CaJ$925I2-B_\">playing</field></block></value><value name=\"B\"><block type=\"math_number\" id=\"gK|rKmX*ITd[,u9B{ve2\"><field name=\"NUM\">2</field></block></value></block></value><statement name=\"DO1\"><block type=\"snd_resume\" id=\"4_tKRfp9^WBr52Tv2S2)\"><field name=\"NAME\">music2</field></block></statement><statement name=\"ELSE\"><block type=\"snd_resume\" id=\"`g^V4qNnT3%r(~f1V~7l\"><field name=\"NAME\">music3</field></block></statement></block></statement></block><block type=\"ev_click\" id=\"mGyw=_bqR/ZBF!dnWULF\" x=\"84\" y=\"1308\"><field name=\"COMP\">button6</field><statement name=\"DO\"><block type=\"snd_stop_all\" id=\"vfr7q4{m2LbTpr6bqmz_\"></block></statement></block></xml>"
+}

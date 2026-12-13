@@ -1,0 +1,1358 @@
+{
+  "format": "wai-studio-project",
+  "version": 8,
+  "name": "Synthesizer",
+  "screens": [
+    {
+      "id": "screen2",
+      "name": "Screen 1",
+      "bg": "#009936",
+      "components": [
+        {
+          "type": "slider",
+          "x": 130,
+          "y": 140,
+          "w": 230,
+          "h": 20,
+          "z": 0,
+          "value": 50,
+          "min": 25,
+          "max": 7000,
+          "step": 1,
+          "sliderLeft": "#d90846",
+          "sliderRight": "#e3e8ef",
+          "orient": "horizontal",
+          "style": {},
+          "id": "slider1"
+        },
+        {
+          "type": "slider",
+          "x": 130,
+          "y": 370,
+          "w": 230,
+          "h": 30,
+          "z": 1,
+          "value": 50,
+          "min": 25,
+          "max": 7000,
+          "step": 1,
+          "sliderLeft": "#d90846",
+          "sliderRight": "#e3e8ef",
+          "orient": "horizontal",
+          "style": {},
+          "id": "slider2"
+        },
+        {
+          "type": "slider",
+          "x": 130,
+          "y": 580,
+          "w": 230,
+          "h": 30,
+          "z": 2,
+          "value": 50,
+          "min": 25,
+          "max": 7000,
+          "step": 1,
+          "sliderLeft": "#d90846",
+          "sliderRight": "#e3e8ef",
+          "orient": "horizontal",
+          "style": {},
+          "id": "slider3"
+        },
+        {
+          "type": "dropdown",
+          "x": 30,
+          "y": 130,
+          "w": 60,
+          "h": 40,
+          "z": 3,
+          "options": [
+            "sin",
+            "tri",
+            "squ",
+            "saw"
+          ],
+          "value": "Option 1",
+          "style": {
+            "bg": "#ab97e2",
+            "color": "#000000",
+            "radius": "7px",
+            "bw": "1px",
+            "bs": "solid",
+            "bc": "#c8d4e2",
+            "padding": "0 8px",
+            "fontSize": "14px",
+            "bold": true
+          },
+          "id": "dropdown1"
+        },
+        {
+          "type": "dropdown",
+          "x": 30,
+          "y": 360,
+          "w": 60,
+          "h": 40,
+          "z": 4,
+          "options": [
+            "sin",
+            "tri",
+            "squ",
+            "saw"
+          ],
+          "value": "Option 1",
+          "style": {
+            "bg": "#ab97e2",
+            "color": "#000000",
+            "radius": "7px",
+            "bw": "1px",
+            "bs": "solid",
+            "bc": "#c8d4e2",
+            "padding": "0 8px",
+            "fontSize": "14px",
+            "bold": true
+          },
+          "id": "dropdown2"
+        },
+        {
+          "type": "dropdown",
+          "x": 30,
+          "y": 580,
+          "w": 60,
+          "h": 40,
+          "z": 5,
+          "options": [
+            "sin",
+            "tri",
+            "squ",
+            "saw"
+          ],
+          "value": "sin,tri,squ,saw",
+          "style": {
+            "bg": "#ab97e2",
+            "color": "#000000",
+            "radius": "7px",
+            "bw": "1px",
+            "bs": "solid",
+            "bc": "#c8d4e2",
+            "padding": "0 8px",
+            "fontSize": "14px",
+            "bold": true
+          },
+          "id": "dropdown3"
+        },
+        {
+          "type": "label",
+          "x": 40,
+          "y": 50,
+          "w": 310,
+          "h": 40,
+          "z": 6,
+          "text": "Lucs Synth",
+          "style": {
+            "color": "#000000",
+            "fontSize": "25px",
+            "align": "center",
+            "bold": true,
+            "bg": "#dc8add",
+            "radius": "25px",
+            "bw": "5px",
+            "bc": "#000000",
+            "bs": "solid"
+          },
+          "id": "label1"
+        },
+        {
+          "type": "label",
+          "x": 30,
+          "y": 190,
+          "w": 60,
+          "h": 30,
+          "z": 7,
+          "text": "Vib",
+          "style": {
+            "color": "#000000",
+            "fontSize": "15px",
+            "bold": true,
+            "bg": "#ab97e2",
+            "align": "center"
+          },
+          "id": "label2"
+        },
+        {
+          "type": "slider",
+          "x": 130,
+          "y": 190,
+          "w": 230,
+          "h": 20,
+          "z": 8,
+          "value": 0,
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "sliderLeft": "#c804b8",
+          "sliderRight": "#e3e8ef",
+          "orient": "horizontal",
+          "style": {},
+          "id": "slider4"
+        },
+        {
+          "type": "slider",
+          "x": 130,
+          "y": 250,
+          "w": 230,
+          "h": 20,
+          "z": 9,
+          "value": 50,
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "sliderLeft": "#ddfa05",
+          "sliderRight": "#e3e8ef",
+          "orient": "horizontal",
+          "style": {},
+          "id": "slider5"
+        },
+        {
+          "type": "label",
+          "x": 30,
+          "y": 240,
+          "w": 60,
+          "h": 30,
+          "z": 10,
+          "text": "cent",
+          "style": {
+            "color": "#000000",
+            "fontSize": "15px",
+            "bold": true,
+            "bg": "#ab97e2",
+            "align": "center"
+          },
+          "id": "label3"
+        },
+        {
+          "type": "slider",
+          "x": 130,
+          "y": 420,
+          "w": 230,
+          "h": 30,
+          "z": 11,
+          "value": 0,
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "sliderLeft": "#c804b8",
+          "sliderRight": "#e3e8ef",
+          "orient": "horizontal",
+          "style": {},
+          "id": "slider6"
+        },
+        {
+          "type": "label",
+          "x": 30,
+          "y": 420,
+          "w": 60,
+          "h": 30,
+          "z": 12,
+          "text": "Vib",
+          "style": {
+            "color": "#000000",
+            "fontSize": "15px",
+            "bold": true,
+            "bg": "#ab97e2",
+            "align": "center"
+          },
+          "id": "label4"
+        },
+        {
+          "type": "slider",
+          "x": 130,
+          "y": 470,
+          "w": 230,
+          "h": 30,
+          "z": 13,
+          "value": 50,
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "sliderLeft": "#ddfa05",
+          "sliderRight": "#e3e8ef",
+          "orient": "horizontal",
+          "style": {},
+          "id": "slider7"
+        },
+        {
+          "type": "label",
+          "x": 30,
+          "y": 470,
+          "w": 60,
+          "h": 30,
+          "z": 14,
+          "text": "cent",
+          "style": {
+            "color": "#000000",
+            "fontSize": "15px",
+            "bold": true,
+            "bg": "#ab97e2",
+            "align": "center"
+          },
+          "id": "label5"
+        }
+      ]
+    }
+  ],
+  "screen": 0,
+  "screenSeq": 3,
+  "device": {
+    "type": "phone",
+    "w": 390,
+    "h": 780
+  },
+  "extensions": [
+    {
+      "format": "wai-extension",
+      "name": "Tone Generator",
+      "version": "6.0.0",
+      "description": "Polyphonic offline tone generator: named continuous tones, each with its own hz/wave/volume/glide/attack/release/vibrato and follow loop. Beeps, one-shot tones, gesture unlock, master volume. Value sockets and dropdown waves.",
+      "hue": 150,
+      "ns": "tonegen",
+      "scripts": [],
+      "setupCode": "",
+      "runtimeCode": "/* WAI Tone Generator v6 — polyphonic named tones. Gesture-safe Web Audio,\n   queued playback, audio-clock scheduling, click-free envelopes, per-tone specs\n   and per-tone follow. No libraries. */\nW.ext = W.ext || {};\nW.ext.tonegen = W.ext.tonegen || {};\n(function(){\nvar T = W.ext.tonegen;\nvar AC = window.AudioContext || window.webkitAudioContext;\nvar ctx = null, master = null, voices = [], pending = [], unlockCB = [], armed = false;\nvar tones = {}, specs = {}, pendingTones = {};\nT.volume = 0.25; T.wave = 'sine'; T.lastError = ''; T.lastHz = 0; T.played = 0; T.unlocked = false;\nT.ctx = null; T.master = null;\nfunction cl(v,a,b){ return Math.max(a, Math.min(b, v)); }\nfunction num(v,d){ var n = Number(v); return isNaN(n) ? d : n; }\nfunction own(o,k){ return Object.prototype.hasOwnProperty.call(o,k); }\nfunction wv(w){ w = String(w || T.wave || 'sine').toLowerCase();\n  return (w==='sine'||w==='triangle'||w==='square'||w==='sawtooth') ? w : 'sine'; }\nfunction nid(id){ id = String(id==null?'':id).trim(); return id==='' ? 'tone1' : id; }\nfunction spec(id){ var k = nid(id); var s = specs[k];\n  if(!s){ s = specs[k] = { name:k, hz:440, wave:'', vol:null,\n    glideMs:50, attackMs:20, releaseMs:60, vibRate:0, vibDepth:0, followTimer:null }; }\n  return s; }\nfunction ensure(){\n  if(!AC){ T.lastError = 'Web Audio is not supported here'; return null; }\n  if(ctx) return ctx;\n  try{\n    ctx = new AC();\n    master = ctx.createGain();\n    master.gain.value = T.volume;\n    master.connect(ctx.destination);\n    T.ctx = ctx; T.master = master;\n  }catch(e){ T.lastError = String(e && e.message || e); ctx = null; }\n  return ctx;\n}\nfunction fireUnlock(){\n  T.unlocked = true;\n  for(var i=0;i<unlockCB.length;i++){ try{ unlockCB[i](); }catch(e){ console.error(e); } }\n}\nfunction flush(){\n  var now = Date.now(), list = pending.slice(); pending.length = 0;\n  for(var i=0;i<list.length;i++){ if(now - list[i].at < 30000) voice(list[i]); }\n  for(var k in pendingTones){ if(own(pendingTones,k)){\n    var r = pendingTones[k]; delete pendingTones[k];\n    if(now - r.at < 30000) toneVoice(spec(k), r); } }\n}\nT.unlock = function(){\n  var c = ensure();\n  if(!c) return Promise.resolve(false);\n  if(c.state === 'running'){ if(!T.unlocked) fireUnlock(); flush(); return Promise.resolve(true); }\n  try{ var b=c.createBuffer(1,1,22050), s=c.createBufferSource();\n       s.buffer=b; s.connect(c.destination); s.start(0); }catch(e){}\n  var p = null; try{ p = c.resume(); }catch(e){}\n  return Promise.resolve(p).then(function(){\n    if(c.state === 'running'){ if(!T.unlocked) fireUnlock(); flush(); return true; }\n    return false;\n  }).catch(function(){ return false; });\n};\nfunction arm(){\n  if(armed) return; armed = true;\n  var evs = ['pointerdown','touchstart','mousedown','keydown'];\n  function h(){ T.unlock().then(function(ok){ if(ok) off(); }); }\n  function off(){ for(var i=0;i<evs.length;i++){\n    document.removeEventListener(evs[i],h,true); window.removeEventListener(evs[i],h,true); } }\n  for(var i=0;i<evs.length;i++){\n    document.addEventListener(evs[i],h,true); window.addEventListener(evs[i],h,true); }\n}\nfunction voice(r){\n  var c = ctx; if(!c || c.state !== 'running' || !master) return false;\n  var t = c.currentTime + 0.03;\n  var dur = Math.max(0.03, r.ms/1000);\n  var atk = cl(r.attack/1000, 0.001, Math.max(0.002, dur*0.5));\n  var rel = cl(r.release/1000, 0.004, Math.max(0.005, dur - atk));\n  var peak = cl(r.vol == null ? 1 : r.vol, 0.0002, 1);\n  var f0 = cl(r.hz, 20, 18000);\n  var o = c.createOscillator(), g = c.createGain();\n  o.type = r.wave;\n  o.frequency.setValueAtTime(f0, t);\n  if(r.glide) o.frequency.exponentialRampToValueAtTime(cl(f0*Math.pow(2, r.glide/12),20,18000), t+dur);\n  g.gain.setValueAtTime(0.0001, t);\n  g.gain.exponentialRampToValueAtTime(peak, t+atk);\n  g.gain.setValueAtTime(peak, t+Math.max(atk, dur-rel));\n  g.gain.exponentialRampToValueAtTime(0.0001, t+dur);\n  o.connect(g); g.connect(master);\n  var lfo = null, lg = null;\n  if(r.vibRate > 0 && r.vibDepth > 0){\n    lfo = c.createOscillator(); lg = c.createGain();\n    lfo.frequency.value = cl(r.vibRate, 0.1, 40);\n    lg.gain.value = cl(r.vibDepth, 0, 1200);\n    lfo.connect(lg); lg.connect(o.detune);\n    lfo.start(t); lfo.stop(t+dur+0.05);\n  }\n  o.start(t); o.stop(t+dur+0.03);\n  voices.push(o);\n  o.onended = function(){\n    try{ o.disconnect(); g.disconnect(); if(lg) lg.disconnect(); }catch(e){}\n    var i = voices.indexOf(o); if(i >= 0) voices.splice(i,1);\n  };\n  T.lastHz = f0; T.played++;\n  return true;\n}\nfunction req(hz,ms,wave,vol,attack,release,glide,vr,vd){\n  return { hz:num(hz,440), ms:cl(num(ms,200),10,60000), wave:wv(wave),\n    vol:(vol==null||vol==='')?null:cl(num(vol,25)/100,0,1),\n    attack:num(attack,8), release:num(release,60), glide:num(glide,0),\n    vibRate:num(vr,0), vibDepth:num(vd,0), at:Date.now() };\n}\nfunction submit(r){\n  var c = ensure();\n  if(!c){ if(W.toast) W.toast('Audio unavailable: '+T.lastError,4); return false; }\n  arm();\n  if(c.state === 'running'){ if(!T.unlocked) fireUnlock(); return voice(r); }\n  pending.push(r); if(pending.length > 8) pending.shift();\n  T.unlock();\n  if(ctx && ctx.state === 'running') return true;\n  if(W.toast) W.toast('Tap or click once to enable sound',4);\n  return false;\n}\nfunction ramp(p,target,secs){\n  if(!ctx) return;\n  var t = ctx.currentTime;\n  var cur = Math.max(0.0001, p.value), end = Math.max(0.0001, target);\n  try{\n    p.cancelScheduledValues(t);\n    p.setValueAtTime(cur, t);\n    p.exponentialRampToValueAtTime(end, t + Math.max(0.005, secs));\n  }catch(e){ try{ p.value = target; }catch(e2){} }\n}\nfunction toneVoice(s,r){\n  var c = ctx; if(!c || c.state !== 'running' || !master) return false;\n  var peak = cl(r.vol, 0.0002, 1);\n  var glide = cl(s.glideMs,5,2000)/1000;\n  var v = tones[s.name];\n  if(v){\n    try{\n      v.o.type = r.wave;\n      ramp(v.o.frequency, r.hz, glide);\n      ramp(v.g.gain, peak, 0.05);\n      v.lfo.frequency.value = cl(s.vibRate,0.1,40);\n      v.lg.gain.setTargetAtTime(cl(s.vibDepth,0,1200), c.currentTime, 0.02);\n      v.hz = r.hz; v.vol = peak; v.wave = r.wave;\n      T.lastHz = r.hz;\n      return true;\n    }catch(e){ stopTone(s.name); }\n  }\n  try{\n    var t = c.currentTime + 0.03;\n    var atk = cl(s.attackMs/1000, 0.001, 2);\n    var o = c.createOscillator(), g = c.createGain();\n    o.type = r.wave;\n    o.frequency.setValueAtTime(r.hz, t);\n    g.gain.setValueAtTime(0.0001, t);\n    g.gain.exponentialRampToValueAtTime(peak, t + atk);\n    o.connect(g); g.connect(master);\n    var lfo = c.createOscillator(), lg = c.createGain();\n    lfo.frequency.value = cl(s.vibRate,0.1,40);\n    lg.gain.value = cl(s.vibDepth,0,1200);\n    lfo.connect(lg); lg.connect(o.detune);\n    o.start(t); lfo.start(t);\n    var nv = { o:o, g:g, lfo:lfo, lg:lg, hz:r.hz, vol:peak, wave:r.wave };\n    o.onended = function(){\n      try{ o.disconnect(); g.disconnect(); lg.disconnect(); lfo.disconnect(); }catch(e){}\n      if(tones[s.name] === nv) delete tones[s.name];\n    };\n    tones[s.name] = nv;\n    T.lastHz = r.hz; T.played++;\n    return true;\n  }catch(e){ T.lastError = String(e && e.message || e); return false; }\n}\nfunction stopTone(id){\n  var k = nid(id), s = specs[k];\n  delete pendingTones[k];\n  T.stopFollow(k);\n  var v = tones[k]; delete tones[k];\n  if(!v) return false;\n  try{\n    var t = ctx ? ctx.currentTime : 0;\n    var rel = cl((s ? s.releaseMs : 60)/1000, 0.01, 2);\n    ramp(v.g.gain, 0.0001, rel);\n    v.o.stop(t + rel + 0.04);\n    try{ v.lfo.stop(t + rel + 0.04); }catch(e){}\n  }catch(e){ try{ v.o.stop(); }catch(e2){} }\n  return true;\n}\nT.beep = function(hz,ms){ return submit(req(hz,ms,T.wave,null,8,60,0,0,0)); };\nT.tone = function(hz,ms,wave,vol,attack,release,glide,vr,vd){\n  return submit(req(hz,ms,wave,vol,attack,release,glide,vr,vd)); };\nT.start = function(id,hz,wave,vol){\n  var s = spec(id);\n  var h = (hz==null||hz==='') ? s.hz : cl(num(hz,440),20,18000);\n  var w = wv(wave || s.wave || T.wave);\n  var p = (vol==null||vol==='') ? (s.vol!=null ? s.vol : 1) : cl(num(vol,25)/100,0,1);\n  s.hz = h; s.wave = w; s.vol = p;\n  var r = { hz:h, wave:w, vol:p, at:Date.now() };\n  var c = ensure();\n  if(!c){ if(W.toast) W.toast('Audio unavailable: '+T.lastError,4); return false; }\n  arm();\n  if(c.state === 'running'){ if(!T.unlocked) fireUnlock(); return toneVoice(s,r); }\n  pendingTones[s.name] = r;\n  T.unlock();\n  if(ctx && ctx.state === 'running') return true;\n  if(W.toast) W.toast('Tap or click once to enable sound',4);\n  return false;\n};\nT.stop = function(id){ return stopTone(id); };\nT.glide = function(id,hz){\n  var s = spec(id);\n  var f = cl(num(hz,440),20,18000);\n  s.hz = f;\n  if(pendingTones[s.name]) pendingTones[s.name].hz = f;\n  var v = tones[s.name];\n  if(v){ ramp(v.o.frequency, f, cl(s.glideMs,5,2000)/1000); v.hz = f; T.lastHz = f; }\n  return !!v || !!pendingTones[s.name];\n};\nT.setToneVolume = function(id,v){\n  var s = spec(id);\n  var p = cl(num(v,25)/100, 0.0002, 1);\n  s.vol = p;\n  if(pendingTones[s.name]) pendingTones[s.name].vol = p;\n  var tv = tones[s.name];\n  if(tv){ ramp(tv.g.gain, p, 0.05); tv.vol = p; }\n  return !!tv || !!pendingTones[s.name];\n};\nT.setToneWave = function(id,w){\n  var s = spec(id); s.wave = wv(w);\n  if(pendingTones[s.name]) pendingTones[s.name].wave = s.wave;\n  var v = tones[s.name];\n  if(v){ try{ v.o.type = s.wave; v.wave = s.wave; }catch(e){} }\n  return s.wave;\n};\nT.setGlideMs = function(id,v){ spec(id).glideMs = cl(num(v,50),5,2000); };\nT.setAttackMs = function(id,v){ spec(id).attackMs = cl(num(v,20),1,2000); };\nT.setReleaseMs = function(id,v){ spec(id).releaseMs = cl(num(v,60),10,2000); };\nT.setVibrato = function(id,rate,depth){\n  var s = spec(id);\n  s.vibRate = cl(num(rate,0),0,40); s.vibDepth = cl(num(depth,0),0,1200);\n  var v = tones[s.name];\n  if(v && ctx){ try{\n    v.lfo.frequency.setTargetAtTime(cl(s.vibRate,0.1,40), ctx.currentTime, 0.02);\n    v.lg.gain.setTargetAtTime(s.vibDepth, ctx.currentTime, 0.02);\n  }catch(e){} }\n};\nT.isTonePlaying = function(id){ return !!tones[nid(id)]; };\nT.toneHz = function(id){ var k = nid(id);\n  if(tones[k]) return tones[k].hz;\n  if(pendingTones[k]) return pendingTones[k].hz;\n  return specs[k] ? specs[k].hz : 440; };\nT.follow = function(id,fn,ms){\n  var s = spec(id); T.stopFollow(s.name);\n  var get = (typeof fn === 'function') ? fn : function(){ return fn; };\n  var iv = cl(num(ms,50),30,2000);\n  function tick(){\n    var v;\n    try{ v = num(get(), NaN); }\n    catch(e){ T.lastError = 'Follow: '+String(e && e.message || e);\n      if(W.toast) W.toast(T.lastError,4); T.stopFollow(s.name); return; }\n    if(!isNaN(v)) T.glide(s.name, v);\n  }\n  s.followTimer = setInterval(tick, iv); tick();\n  return true;\n};\nT.stopFollow = function(id){ var s = specs[nid(id)];\n  if(s && s.followTimer){ clearInterval(s.followTimer); s.followTimer = null; } };\nT.isFollowing = function(id){ var s = specs[nid(id)]; return !!(s && s.followTimer); };\nT.activeCount = function(){ var n = 0; for(var k in tones){ if(own(tones,k)) n++; } return n; };\nT.toneNames = function(){ var a = []; for(var k in tones){ if(own(tones,k)) a.push(k); } return a.join(', '); };\nT.lastErrorText = function(){ return T.lastError; };\nT.stopAll = function(){\n  pending.length = 0;\n  var ks = [], k;\n  for(k in specs){ if(own(specs,k)) T.stopFollow(k); }\n  for(k in tones){ if(own(tones,k)) ks.push(k); }\n  for(var i=0;i<ks.length;i++){ stopTone(ks[i]); }\n  pendingTones = {};\n  for(var j=voices.length-1;j>=0;j--){ try{ voices[j].stop(); }catch(e){} }\n  voices.length = 0;\n};\nT.setVolume = function(v){ T.volume = cl(num(v,25)/100,0,1);\n  if(master && ctx){ try{ master.gain.setTargetAtTime(T.volume, ctx.currentTime, 0.02); }\n  catch(e){ master.gain.value = T.volume; } } };\nT.setWave = function(w){ T.wave = wv(w); };\nT.isPlaying = function(){ return voices.length > 0 || T.activeCount() > 0; };\nT.isUnlocked = function(){ return !!(ctx && ctx.state === 'running'); };\nT.pendingCount = function(){ var n = pending.length;\n  for(var k in pendingTones){ if(own(pendingTones,k)) n++; } return n; };\nT.state = function(){ return ctx ? ctx.state : 'none'; };\nT.onUnlock = function(fn){ if(typeof fn !== 'function') return;\n  unlockCB.push(fn); if(T.isUnlocked()){ try{ fn(); }catch(e){} } };\narm();\n})();\n",
+      "blocks": [
+        {
+          "type": "tonegen_beep",
+          "kind": "command",
+          "message": "🔊 beep %1 Hz for %2 ms",
+          "args": [
+            {
+              "kind": "value",
+              "name": "HZ",
+              "check": "Number"
+            },
+            {
+              "kind": "value",
+              "name": "MS",
+              "check": "Number"
+            }
+          ],
+          "code": "W.ext.tonegen.beep($HZ,$MS);",
+          "parts": [
+            {
+              "t": "label",
+              "text": "🔊 beep"
+            },
+            {
+              "t": "arg",
+              "kind": "value",
+              "name": "HZ",
+              "check": "Number"
+            },
+            {
+              "t": "label",
+              "text": "Hz for"
+            },
+            {
+              "t": "arg",
+              "kind": "value",
+              "name": "MS",
+              "check": "Number"
+            },
+            {
+              "t": "label",
+              "text": "ms"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_tone",
+          "kind": "command",
+          "message": "🎚 tone %1 Hz %2 ms wave %3 volume %4 %%",
+          "args": [
+            {
+              "kind": "value",
+              "name": "HZ",
+              "check": "Number"
+            },
+            {
+              "kind": "value",
+              "name": "MS",
+              "check": "Number"
+            },
+            {
+              "kind": "dropdown",
+              "name": "WAVE",
+              "options": [
+                [
+                  "sine",
+                  "sine"
+                ],
+                [
+                  "triangle",
+                  "triangle"
+                ],
+                [
+                  "square",
+                  "square"
+                ],
+                [
+                  "sawtooth",
+                  "sawtooth"
+                ]
+              ]
+            },
+            {
+              "kind": "value",
+              "name": "VOL",
+              "check": "Number"
+            }
+          ],
+          "code": "W.ext.tonegen.tone($HZ,$MS,@WAVE,$VOL,8,60,0,0,0);",
+          "parts": [
+            {
+              "t": "label",
+              "text": "🎚 tone"
+            },
+            {
+              "t": "arg",
+              "kind": "value",
+              "name": "HZ",
+              "check": "Number"
+            },
+            {
+              "t": "label",
+              "text": "Hz"
+            },
+            {
+              "t": "arg",
+              "kind": "value",
+              "name": "MS",
+              "check": "Number"
+            },
+            {
+              "t": "label",
+              "text": "ms wave"
+            },
+            {
+              "t": "arg",
+              "kind": "dropdown",
+              "name": "WAVE",
+              "options": [
+                [
+                  "sine",
+                  "sine"
+                ],
+                [
+                  "triangle",
+                  "triangle"
+                ],
+                [
+                  "square",
+                  "square"
+                ],
+                [
+                  "sawtooth",
+                  "sawtooth"
+                ]
+              ]
+            },
+            {
+              "t": "label",
+              "text": "volume"
+            },
+            {
+              "t": "arg",
+              "kind": "value",
+              "name": "VOL",
+              "check": "Number"
+            },
+            {
+              "t": "label",
+              "text": "%"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_start",
+          "kind": "command",
+          "message": "▶ start continuous tone %1 at %2 Hz wave %3 volume %4 %%",
+          "args": [
+            {
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "kind": "value",
+              "name": "HZ",
+              "check": "Number"
+            },
+            {
+              "kind": "dropdown",
+              "name": "WAVE",
+              "options": [
+                [
+                  "sine",
+                  "sine"
+                ],
+                [
+                  "triangle",
+                  "triangle"
+                ],
+                [
+                  "square",
+                  "square"
+                ],
+                [
+                  "sawtooth",
+                  "sawtooth"
+                ]
+              ]
+            },
+            {
+              "kind": "value",
+              "name": "VOL",
+              "check": "Number"
+            }
+          ],
+          "code": "W.ext.tonegen.start(@ID,$HZ,@WAVE,$VOL);",
+          "parts": [
+            {
+              "t": "label",
+              "text": "▶ start continuous tone"
+            },
+            {
+              "t": "arg",
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "t": "label",
+              "text": "at"
+            },
+            {
+              "t": "arg",
+              "kind": "value",
+              "name": "HZ",
+              "check": "Number"
+            },
+            {
+              "t": "label",
+              "text": "Hz wave"
+            },
+            {
+              "t": "arg",
+              "kind": "dropdown",
+              "name": "WAVE",
+              "options": [
+                [
+                  "sine",
+                  "sine"
+                ],
+                [
+                  "triangle",
+                  "triangle"
+                ],
+                [
+                  "square",
+                  "square"
+                ],
+                [
+                  "sawtooth",
+                  "sawtooth"
+                ]
+              ]
+            },
+            {
+              "t": "label",
+              "text": "volume"
+            },
+            {
+              "t": "arg",
+              "kind": "value",
+              "name": "VOL",
+              "check": "Number"
+            },
+            {
+              "t": "label",
+              "text": "%"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_stop",
+          "kind": "command",
+          "message": "⏹ stop continuous tone %1",
+          "args": [
+            {
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            }
+          ],
+          "code": "W.ext.tonegen.stop(@ID);",
+          "parts": [
+            {
+              "t": "label",
+              "text": "⏹ stop continuous tone"
+            },
+            {
+              "t": "arg",
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_glide",
+          "kind": "command",
+          "message": "🎚 glide tone %1 to %2 Hz",
+          "args": [
+            {
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "kind": "value",
+              "name": "HZ",
+              "check": "Number"
+            }
+          ],
+          "code": "W.ext.tonegen.glide(@ID,$HZ);",
+          "parts": [
+            {
+              "t": "label",
+              "text": "🎚 glide tone"
+            },
+            {
+              "t": "arg",
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "t": "label",
+              "text": "to"
+            },
+            {
+              "t": "arg",
+              "kind": "value",
+              "name": "HZ",
+              "check": "Number"
+            },
+            {
+              "t": "label",
+              "text": "Hz"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_tone_volume",
+          "kind": "command",
+          "message": "🔊 set tone %1 volume to %2 %%",
+          "args": [
+            {
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "kind": "value",
+              "name": "VOL",
+              "check": "Number"
+            }
+          ],
+          "code": "W.ext.tonegen.setToneVolume(@ID,$VOL);",
+          "parts": [
+            {
+              "t": "label",
+              "text": "🔊 set tone"
+            },
+            {
+              "t": "arg",
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "t": "label",
+              "text": "volume to"
+            },
+            {
+              "t": "arg",
+              "kind": "value",
+              "name": "VOL",
+              "check": "Number"
+            },
+            {
+              "t": "label",
+              "text": "%"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_tone_wave",
+          "kind": "command",
+          "message": "🎛 set tone %1 wave to %2",
+          "args": [
+            {
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "kind": "dropdown",
+              "name": "WAVE",
+              "options": [
+                [
+                  "sine",
+                  "sine"
+                ],
+                [
+                  "triangle",
+                  "triangle"
+                ],
+                [
+                  "square",
+                  "square"
+                ],
+                [
+                  "sawtooth",
+                  "sawtooth"
+                ]
+              ]
+            }
+          ],
+          "code": "W.ext.tonegen.setToneWave(@ID,@WAVE);",
+          "parts": [
+            {
+              "t": "label",
+              "text": "🎛 set tone"
+            },
+            {
+              "t": "arg",
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "t": "label",
+              "text": "wave to"
+            },
+            {
+              "t": "arg",
+              "kind": "dropdown",
+              "name": "WAVE",
+              "options": [
+                [
+                  "sine",
+                  "sine"
+                ],
+                [
+                  "triangle",
+                  "triangle"
+                ],
+                [
+                  "square",
+                  "square"
+                ],
+                [
+                  "sawtooth",
+                  "sawtooth"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tonegen_glide_time",
+          "kind": "command",
+          "message": "🎚 set tone %1 glide time to %2 ms",
+          "args": [
+            {
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "kind": "value",
+              "name": "MS",
+              "check": "Number"
+            }
+          ],
+          "code": "W.ext.tonegen.setGlideMs(@ID,$MS);",
+          "parts": [
+            {
+              "t": "label",
+              "text": "🎚 set tone"
+            },
+            {
+              "t": "arg",
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "t": "label",
+              "text": "glide time to"
+            },
+            {
+              "t": "arg",
+              "kind": "value",
+              "name": "MS",
+              "check": "Number"
+            },
+            {
+              "t": "label",
+              "text": "ms"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_attack",
+          "kind": "command",
+          "message": "🌅 set tone %1 attack to %2 ms",
+          "args": [
+            {
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "kind": "value",
+              "name": "MS",
+              "check": "Number"
+            }
+          ],
+          "code": "W.ext.tonegen.setAttackMs(@ID,$MS);",
+          "parts": [
+            {
+              "t": "label",
+              "text": "🌅 set tone"
+            },
+            {
+              "t": "arg",
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "t": "label",
+              "text": "attack to"
+            },
+            {
+              "t": "arg",
+              "kind": "value",
+              "name": "MS",
+              "check": "Number"
+            },
+            {
+              "t": "label",
+              "text": "ms"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_release",
+          "kind": "command",
+          "message": "🌇 set tone %1 release to %2 ms",
+          "args": [
+            {
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "kind": "value",
+              "name": "MS",
+              "check": "Number"
+            }
+          ],
+          "code": "W.ext.tonegen.setReleaseMs(@ID,$MS);",
+          "parts": [
+            {
+              "t": "label",
+              "text": "🌇 set tone"
+            },
+            {
+              "t": "arg",
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "t": "label",
+              "text": "release to"
+            },
+            {
+              "t": "arg",
+              "kind": "value",
+              "name": "MS",
+              "check": "Number"
+            },
+            {
+              "t": "label",
+              "text": "ms"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_vibrato",
+          "kind": "command",
+          "message": "〰 set tone %1 vibrato rate %2 Hz depth %3 cents",
+          "args": [
+            {
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "kind": "value",
+              "name": "RATE",
+              "check": "Number"
+            },
+            {
+              "kind": "value",
+              "name": "DEPTH",
+              "check": "Number"
+            }
+          ],
+          "code": "W.ext.tonegen.setVibrato(@ID,$RATE,$DEPTH);",
+          "parts": [
+            {
+              "t": "label",
+              "text": "〰 set tone"
+            },
+            {
+              "t": "arg",
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "t": "label",
+              "text": "vibrato rate"
+            },
+            {
+              "t": "arg",
+              "kind": "value",
+              "name": "RATE",
+              "check": "Number"
+            },
+            {
+              "t": "label",
+              "text": "Hz depth"
+            },
+            {
+              "t": "arg",
+              "kind": "value",
+              "name": "DEPTH",
+              "check": "Number"
+            },
+            {
+              "t": "label",
+              "text": "cents"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_follow",
+          "kind": "command",
+          "message": "🔁 glide tone %1 continuously to %2 every %3 ms",
+          "args": [
+            {
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "kind": "value",
+              "name": "VALUE",
+              "check": "Number"
+            },
+            {
+              "kind": "value",
+              "name": "MS",
+              "check": "Number"
+            }
+          ],
+          "code": "W.ext.tonegen.follow(@ID,function(){ return $VALUE; },$MS);",
+          "parts": [
+            {
+              "t": "label",
+              "text": "🔁 glide tone"
+            },
+            {
+              "t": "arg",
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "t": "label",
+              "text": "continuously to"
+            },
+            {
+              "t": "arg",
+              "kind": "value",
+              "name": "VALUE",
+              "check": "Number"
+            },
+            {
+              "t": "label",
+              "text": "every"
+            },
+            {
+              "t": "arg",
+              "kind": "value",
+              "name": "MS",
+              "check": "Number"
+            },
+            {
+              "t": "label",
+              "text": "ms"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_follow_stop",
+          "kind": "command",
+          "message": "⏹ stop glide follow on tone %1",
+          "args": [
+            {
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            }
+          ],
+          "code": "W.ext.tonegen.stopFollow(@ID);",
+          "parts": [
+            {
+              "t": "label",
+              "text": "⏹ stop glide follow on tone"
+            },
+            {
+              "t": "arg",
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_sound_volume",
+          "kind": "command",
+          "message": "🔊 set sound volume to %1 %%",
+          "args": [
+            {
+              "kind": "value",
+              "name": "VOL",
+              "check": "Number"
+            }
+          ],
+          "code": "W.ext.tonegen.setVolume($VOL);",
+          "parts": [
+            {
+              "t": "label",
+              "text": "🔊 set sound volume to"
+            },
+            {
+              "t": "arg",
+              "kind": "value",
+              "name": "VOL",
+              "check": "Number"
+            },
+            {
+              "t": "label",
+              "text": "%"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_sound_wave",
+          "kind": "command",
+          "message": "🎛 set default wave to %1",
+          "args": [
+            {
+              "kind": "dropdown",
+              "name": "WAVE",
+              "options": [
+                [
+                  "sine",
+                  "sine"
+                ],
+                [
+                  "triangle",
+                  "triangle"
+                ],
+                [
+                  "square",
+                  "square"
+                ],
+                [
+                  "sawtooth",
+                  "sawtooth"
+                ]
+              ]
+            }
+          ],
+          "code": "W.ext.tonegen.setWave(@WAVE);",
+          "parts": [
+            {
+              "t": "label",
+              "text": "🎛 set default wave to"
+            },
+            {
+              "t": "arg",
+              "kind": "dropdown",
+              "name": "WAVE",
+              "options": [
+                [
+                  "sine",
+                  "sine"
+                ],
+                [
+                  "triangle",
+                  "triangle"
+                ],
+                [
+                  "square",
+                  "square"
+                ],
+                [
+                  "sawtooth",
+                  "sawtooth"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tonegen_stop_all",
+          "kind": "command",
+          "message": "⏹ stop all sounds",
+          "args": [],
+          "code": "W.ext.tonegen.stopAll();",
+          "parts": [
+            {
+              "t": "label",
+              "text": "⏹ stop all sounds"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_unlock",
+          "kind": "command",
+          "message": "🔓 enable audio now",
+          "args": [],
+          "code": "await W.ext.tonegen.unlock();",
+          "parts": [
+            {
+              "t": "label",
+              "text": "🔓 enable audio now"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_on_unlock",
+          "kind": "hat",
+          "message": "🔓 when audio becomes enabled do %1",
+          "args": [
+            {
+              "kind": "statement",
+              "name": "DO"
+            }
+          ],
+          "code": "W.ext.tonegen.onUnlock(async function(){\n%DO});"
+        },
+        {
+          "type": "tonegen_tone_running",
+          "kind": "value",
+          "output": "Boolean",
+          "message": "tone %1 is running",
+          "args": [
+            {
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            }
+          ],
+          "code": "=W.ext.tonegen.isTonePlaying(@ID)",
+          "parts": [
+            {
+              "t": "label",
+              "text": "tone"
+            },
+            {
+              "t": "arg",
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "t": "label",
+              "text": "is running"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_tone_hz",
+          "kind": "value",
+          "output": "Number",
+          "message": "tone %1 frequency",
+          "args": [
+            {
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            }
+          ],
+          "code": "=W.ext.tonegen.toneHz(@ID)",
+          "parts": [
+            {
+              "t": "label",
+              "text": "tone"
+            },
+            {
+              "t": "arg",
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            },
+            {
+              "t": "label",
+              "text": "frequency"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_following",
+          "kind": "value",
+          "output": "Boolean",
+          "message": "glide follow is running on tone %1",
+          "args": [
+            {
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            }
+          ],
+          "code": "=W.ext.tonegen.isFollowing(@ID)",
+          "parts": [
+            {
+              "t": "label",
+              "text": "glide follow is running on tone"
+            },
+            {
+              "t": "arg",
+              "kind": "text",
+              "name": "ID",
+              "text": "tone1"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_active_count",
+          "kind": "value",
+          "output": "Number",
+          "message": "active tones",
+          "args": [],
+          "code": "=W.ext.tonegen.activeCount()",
+          "parts": [
+            {
+              "t": "label",
+              "text": "active tones"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_tone_names",
+          "kind": "value",
+          "output": "String",
+          "message": "active tone names",
+          "args": [],
+          "code": "=W.ext.tonegen.toneNames()",
+          "parts": [
+            {
+              "t": "label",
+              "text": "active tone names"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_unlocked",
+          "kind": "value",
+          "output": "Boolean",
+          "message": "audio is enabled",
+          "args": [],
+          "code": "=W.ext.tonegen.isUnlocked()",
+          "parts": [
+            {
+              "t": "label",
+              "text": "audio is enabled"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_state",
+          "kind": "value",
+          "output": "String",
+          "message": "audio engine state",
+          "args": [],
+          "code": "=W.ext.tonegen.state()",
+          "parts": [
+            {
+              "t": "label",
+              "text": "audio engine state"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_pending",
+          "kind": "value",
+          "output": "Number",
+          "message": "queued sounds",
+          "args": [],
+          "code": "=W.ext.tonegen.pendingCount()",
+          "parts": [
+            {
+              "t": "label",
+              "text": "queued sounds"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_playing",
+          "kind": "value",
+          "output": "Boolean",
+          "message": "sound is playing",
+          "args": [],
+          "code": "=W.ext.tonegen.isPlaying()",
+          "parts": [
+            {
+              "t": "label",
+              "text": "sound is playing"
+            }
+          ]
+        },
+        {
+          "type": "tonegen_last_error",
+          "kind": "value",
+          "output": "String",
+          "message": "⚠ last error text",
+          "args": [],
+          "code": "=W.ext.tonegen.lastErrorText()",
+          "parts": [
+            {
+              "t": "label",
+              "text": "⚠ last error text"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "workspaceXml": "<xml xmlns=\"https://developers.google.com/blockly/xml\"><block type=\"ev_change\" id=\"Oz{G[$@*21^w7?75=B+/\" x=\"94\" y=\"60\"><field name=\"COMP\">slider1</field><statement name=\"DO\"><block type=\"controls_if\" id=\"fQdqfE4@OkVwT*ycXo3a\"><mutation elseif=\"2\" else=\"1\"></mutation><value name=\"IF0\"><block type=\"logic_compare\" id=\"[hYTtNKYc|{JWNwN?[;F\"><field name=\"OP\">EQ</field><value name=\"A\"><block type=\"ui_get_text\" id=\"}ih:_P[SXo|fPY]!W6VH\"><field name=\"COMP\">dropdown1</field></block></value><value name=\"B\"><block type=\"text\" id=\"-ZsK]AfJM~h5PcvlXxp`\"><field name=\"TEXT\">sin</field></block></value></block></value><statement name=\"DO0\"><block type=\"tonegen_start\" id=\"/i1pozFl~tbIvMtdGUHd\"><field name=\"ID\">tone1</field><field name=\"WAVE\">sine</field><value name=\"HZ\"><block type=\"ui_get_value\" id=\"hv!hRbP9[t0J*x/oDsq@\"><field name=\"COMP\">slider1</field></block></value></block></statement><value name=\"IF1\"><block type=\"logic_compare\" id=\"C}a=vh?FecC#z4zpuwjO\"><field name=\"OP\">EQ</field><value name=\"A\"><block type=\"ui_get_text\" id=\"Cs$PdjqAqE;L/.?_?zw8\"><field name=\"COMP\">dropdown1</field></block></value><value name=\"B\"><block type=\"text\" id=\"ph[+M#CU$.S!Wa525Z7[\"><field name=\"TEXT\">tri</field></block></value></block></value><statement name=\"DO1\"><block type=\"tonegen_start\" id=\"}8@#e,`zd[N^n;h(-.nL\"><field name=\"ID\">tone1</field><field name=\"WAVE\">triangle</field><value name=\"HZ\"><block type=\"ui_get_value\" id=\"~cjc*gnSA$zppcn{WA*/\"><field name=\"COMP\">slider1</field></block></value></block></statement><value name=\"IF2\"><block type=\"logic_compare\" id=\"?mzH#X+*{fycm}[p|/]7\"><field name=\"OP\">EQ</field><value name=\"A\"><block type=\"ui_get_text\" id=\"aap^Nr2{$Kb.+.%:zv5}\"><field name=\"COMP\">dropdown1</field></block></value><value name=\"B\"><block type=\"text\" id=\"`/p+xPuf3~`jH#uL(wq2\"><field name=\"TEXT\">squ</field></block></value></block></value><statement name=\"DO2\"><block type=\"tonegen_start\" id=\"p6$F%trav@ZxN@#a%Tsf\"><field name=\"ID\">tone1</field><field name=\"WAVE\">square</field><value name=\"HZ\"><block type=\"ui_get_value\" id=\"0n$;M$d49Z{usT~GKAq;\"><field name=\"COMP\">slider1</field></block></value></block></statement><statement name=\"ELSE\"><block type=\"tonegen_start\" id=\"FA+{i*l`._1!U?vLZ.W}\"><field name=\"ID\">tone1</field><field name=\"WAVE\">sawtooth</field><value name=\"HZ\"><block type=\"ui_get_value\" id=\"mR?Xsi1pniAi0ZNJGs2*\"><field name=\"COMP\">slider1</field></block></value></block></statement></block></statement></block><block type=\"ev_change\" id=\"@g:eyl2@KQw{P1P_exUy\" x=\"84\" y=\"444\"><field name=\"COMP\">slider4</field><statement name=\"DO\"><block type=\"tonegen_vibrato\" id=\"S_ZHYOqk._/h{T?)iTte\"><field name=\"ID\">tone1</field><value name=\"RATE\"><block type=\"ui_get_value\" id=\"hWMrSMU$z.c^#NNV[`ED\"><field name=\"COMP\">slider4</field></block></value><value name=\"DEPTH\"><block type=\"ui_get_value\" id=\"R~zdeR]I/*@:!e`.B9dN\"><field name=\"COMP\">slider5</field></block></value></block></statement></block><block type=\"ev_change\" id=\"hp%L9?=dNOAAQ*)ng!P-\" x=\"84\" y=\"540\"><field name=\"COMP\">slider5</field><statement name=\"DO\"><block type=\"tonegen_vibrato\" id=\"d$$p]p)x)+UR*GxTrYlN\"><field name=\"ID\">tone1</field><value name=\"RATE\"><block type=\"ui_get_value\" id=\"K(,y8CG0CU@7xV19~bJ^\"><field name=\"COMP\">slider4</field></block></value><value name=\"DEPTH\"><block type=\"ui_get_value\" id=\"w!P,.geHQ]zu3|(B1RD)\"><field name=\"COMP\">slider5</field></block></value></block></statement></block><block type=\"ev_change\" id=\"dQVq`sR5!Hn2AtN/61d}\" x=\"60\" y=\"756\"><field name=\"COMP\">slider2</field><statement name=\"DO\"><block type=\"controls_if\" id=\"[:[J-3$VUU@aJ0ynJK_a\"><mutation elseif=\"2\" else=\"1\"></mutation><value name=\"IF0\"><block type=\"logic_compare\" id=\"+$Q2A#,0HFV1[LGnMg9G\"><field name=\"OP\">EQ</field><value name=\"A\"><block type=\"ui_get_text\" id=\"YdG,XChMvYz$XuqL#hje\"><field name=\"COMP\">dropdown2</field></block></value><value name=\"B\"><block type=\"text\" id=\"uE9qvI1x!OHSL:ik.(z.\"><field name=\"TEXT\">sin</field></block></value></block></value><statement name=\"DO0\"><block type=\"tonegen_start\" id=\"MDLrK7[Qm2%Z^sb.X!kK\"><field name=\"ID\">tone2</field><field name=\"WAVE\">sine</field><value name=\"HZ\"><block type=\"ui_get_value\" id=\"K5*CQNG=cm%MIg}W5Io-\"><field name=\"COMP\">slider2</field></block></value></block></statement><value name=\"IF1\"><block type=\"logic_compare\" id=\"dKY0ZrU/`M7!}#*wD:YE\"><field name=\"OP\">EQ</field><value name=\"A\"><block type=\"ui_get_text\" id=\"{TcnUY%)VP9-rqgj$DA%\"><field name=\"COMP\">dropdown1</field></block></value><value name=\"B\"><block type=\"text\" id=\"M5gV1;P},98)KG!Ec:%t\"><field name=\"TEXT\">tri</field></block></value></block></value><statement name=\"DO1\"><block type=\"tonegen_start\" id=\"K6abJ=EzLythgR$ew7z8\"><field name=\"ID\">tone2</field><field name=\"WAVE\">triangle</field><value name=\"HZ\"><block type=\"ui_get_value\" id=\"g:Uz=XvK{V4j]cF(bzuY\"><field name=\"COMP\">slider2</field></block></value></block></statement><value name=\"IF2\"><block type=\"logic_compare\" id=\".RJ|g-]hCQ{O:NqT75ma\"><field name=\"OP\">EQ</field><value name=\"A\"><block type=\"ui_get_text\" id=\"@y1CR(~ATLf35WRwU;fm\"><field name=\"COMP\">dropdown1</field></block></value><value name=\"B\"><block type=\"text\" id=\"//8:12Y;6q12-3KITl~2\"><field name=\"TEXT\">squ</field></block></value></block></value><statement name=\"DO2\"><block type=\"tonegen_start\" id=\"cSy-/%`%0kIv^X]0X}R#\"><field name=\"ID\">tone2</field><field name=\"WAVE\">square</field><value name=\"HZ\"><block type=\"ui_get_value\" id=\"${@WET@sg*O{^_[uJs[3\"><field name=\"COMP\">slider2</field></block></value></block></statement><statement name=\"ELSE\"><block type=\"tonegen_start\" id=\";J.JpdhAvyh/V|z@PW]B\"><field name=\"ID\">tone2</field><field name=\"WAVE\">sawtooth</field><value name=\"HZ\"><block type=\"ui_get_value\" id=\"r,x4uB(RBgx=dz0BI~DB\"><field name=\"COMP\">slider2</field></block></value></block></statement></block></statement></block><block type=\"ev_change\" id=\"_8%Dr*#qzrKEq$kNi:hI\" x=\"60\" y=\"1140\"><field name=\"COMP\">slider6</field><statement name=\"DO\"><block type=\"tonegen_vibrato\" id=\"in]x8=d3KNT#r#:D$Ck;\"><field name=\"ID\">tone2</field><value name=\"RATE\"><block type=\"ui_get_value\" id=\"ULe|+KB$!MNW04vP5,~6\"><field name=\"COMP\">slider6</field></block></value><value name=\"DEPTH\"><block type=\"ui_get_value\" id=\"r5q]3fYK32jh~DBk9p{Y\"><field name=\"COMP\">slider7</field></block></value></block></statement></block><block type=\"ev_change\" id=\"6IC`J!oYBne0J[t(7Ob!\" x=\"60\" y=\"1236\"><field name=\"COMP\">slider7</field><statement name=\"DO\"><block type=\"tonegen_vibrato\" id=\"a1G+h;uXSo+)(Q3JNA8S\"><field name=\"ID\">tone2</field><value name=\"RATE\"><block type=\"ui_get_value\" id=\"k=9DOop|oG`ki|()}8IP\"><field name=\"COMP\">slider6</field></block></value><value name=\"DEPTH\"><block type=\"ui_get_value\" id=\"ah^Xzg2lmD(V]fBj=pA9\"><field name=\"COMP\">slider7</field></block></value></block></statement></block><block type=\"ev_change\" id=\"+zQxr{4q:O[(WMxIN|sY\" x=\"60\" y=\"1356\"><field name=\"COMP\">slider3</field><statement name=\"DO\"><block type=\"controls_if\" id=\"B4OS8vRvIL(Mr7co:S:.\"><mutation elseif=\"2\" else=\"1\"></mutation><value name=\"IF0\"><block type=\"logic_compare\" id=\"Q9K#SOCVGp9(L76st:-i\"><field name=\"OP\">EQ</field><value name=\"A\"><block type=\"ui_get_text\" id=\"f^mBT-qF8H`/Lr@wDB0c\"><field name=\"COMP\">dropdown3</field></block></value><value name=\"B\"><block type=\"text\" id=\"{OA,J4XME6zZKBrS9Efe\"><field name=\"TEXT\">sin</field></block></value></block></value><statement name=\"DO0\"><block type=\"tonegen_start\" id=\"cW)JFx5Qb(iwKEU[68~U\"><field name=\"ID\">tone3</field><field name=\"WAVE\">sine</field><value name=\"HZ\"><block type=\"ui_get_value\" id=\"f5XMs6_+|8-J|g9`W|UV\"><field name=\"COMP\">slider3</field></block></value></block></statement><value name=\"IF1\"><block type=\"logic_compare\" id=\"!rM},!16YgH|Q5LtA[cx\"><field name=\"OP\">EQ</field><value name=\"A\"><block type=\"ui_get_text\" id=\":p5zaR*5Vhn1R#d^J4AI\"><field name=\"COMP\">dropdown1</field></block></value><value name=\"B\"><block type=\"text\" id=\"Lu]-tG`g6o(9wGccWdCC\"><field name=\"TEXT\">tri</field></block></value></block></value><statement name=\"DO1\"><block type=\"tonegen_start\" id=\"GyIKIX9*$JHK.uC!bU5B\"><field name=\"ID\">tone3</field><field name=\"WAVE\">triangle</field><value name=\"HZ\"><block type=\"ui_get_value\" id=\"`nODk9h8]0U(ofAO001G\"><field name=\"COMP\">slider3</field></block></value></block></statement><value name=\"IF2\"><block type=\"logic_compare\" id=\"+t)xac,X5Wed;=ZzsBK=\"><field name=\"OP\">EQ</field><value name=\"A\"><block type=\"ui_get_text\" id=\"6HOeBEi=+bOAH2Zf7,f,\"><field name=\"COMP\">dropdown1</field></block></value><value name=\"B\"><block type=\"text\" id=\"8-X6{WEH#csSdBNaAYhc\"><field name=\"TEXT\">squ</field></block></value></block></value><statement name=\"DO2\"><block type=\"tonegen_start\" id=\"}hVz{u(2Xa,69auhnkOJ\"><field name=\"ID\">tone3</field><field name=\"WAVE\">square</field><value name=\"HZ\"><block type=\"ui_get_value\" id=\"SZ@r*#KY+C4:WN0ZyjOY\"><field name=\"COMP\">slider3</field></block></value></block></statement><statement name=\"ELSE\"><block type=\"tonegen_start\" id=\"[*Si1-R{mO7#b@,CELn4\"><field name=\"ID\">tone3</field><field name=\"WAVE\">sawtooth</field><value name=\"HZ\"><block type=\"ui_get_value\" id=\":mK)zrT[|C]_z#Rf{#{(\"><field name=\"COMP\">slider3</field></block></value></block></statement></block></statement></block></xml>"
+}

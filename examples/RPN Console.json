@@ -1,0 +1,429 @@
+{
+  "format": "wai-studio-project",
+  "version": 8,
+  "name": "RPN Console",
+  "screens": [
+    {
+      "id": "screen1",
+      "name": "Console",
+      "bg": "#0a1120",
+      "components": [
+        {
+          "type": "label",
+          "id": "lblTitle",
+          "x": 16,
+          "y": 16,
+          "w": 358,
+          "h": 30,
+          "z": 1,
+          "text": "RPN CONSOLE",
+          "style": {
+            "color": "#45d4d0",
+            "fontSize": "20px",
+            "bold": true,
+            "align": "center",
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "label",
+          "id": "lblYCap",
+          "x": 16,
+          "y": 60,
+          "w": 358,
+          "h": 16,
+          "z": 2,
+          "text": "Y REGISTER",
+          "style": {
+            "color": "#607895",
+            "fontSize": "10px",
+            "align": "center",
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "label",
+          "id": "lblY",
+          "x": 16,
+          "y": 80,
+          "w": 358,
+          "h": 40,
+          "z": 3,
+          "text": "",
+          "style": {
+            "color": "#92a8c4",
+            "fontSize": "24px",
+            "align": "center",
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "label",
+          "id": "lblXCap",
+          "x": 16,
+          "y": 130,
+          "w": 358,
+          "h": 16,
+          "z": 4,
+          "text": "X REGISTER",
+          "style": {
+            "color": "#607895",
+            "fontSize": "10px",
+            "align": "center",
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "display",
+          "id": "dispX",
+          "x": 16,
+          "y": 150,
+          "w": 358,
+          "h": 70,
+          "z": 5,
+          "value": "",
+          "digits": 8,
+          "segColor": "#63d68d",
+          "segOffColor": "#16241c",
+          "displayBg": "#050a12",
+          "style": {
+            "radius": "8px"
+          }
+        },
+        {
+          "type": "button",
+          "id": "b7",
+          "x": 16,
+          "y": 250,
+          "w": 81,
+          "h": 64,
+          "z": 10,
+          "text": "7",
+          "style": {
+            "bg": "#182d49",
+            "color": "#eaf3ff",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "button",
+          "id": "b8",
+          "x": 107,
+          "y": 250,
+          "w": 81,
+          "h": 64,
+          "z": 11,
+          "text": "8",
+          "style": {
+            "bg": "#182d49",
+            "color": "#eaf3ff",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "button",
+          "id": "b9",
+          "x": 198,
+          "y": 250,
+          "w": 81,
+          "h": 64,
+          "z": 12,
+          "text": "9",
+          "style": {
+            "bg": "#182d49",
+            "color": "#eaf3ff",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "button",
+          "id": "bDiv",
+          "x": 289,
+          "y": 250,
+          "w": 81,
+          "h": 64,
+          "z": 13,
+          "text": "/",
+          "style": {
+            "bg": "#203a5d",
+            "color": "#f2b45d",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "button",
+          "id": "b4",
+          "x": 16,
+          "y": 324,
+          "w": 81,
+          "h": 64,
+          "z": 14,
+          "text": "4",
+          "style": {
+            "bg": "#182d49",
+            "color": "#eaf3ff",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "button",
+          "id": "b5",
+          "x": 107,
+          "y": 324,
+          "w": 81,
+          "h": 64,
+          "z": 15,
+          "text": "5",
+          "style": {
+            "bg": "#182d49",
+            "color": "#eaf3ff",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "button",
+          "id": "b6",
+          "x": 198,
+          "y": 324,
+          "w": 81,
+          "h": 64,
+          "z": 16,
+          "text": "6",
+          "style": {
+            "bg": "#182d49",
+            "color": "#eaf3ff",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "button",
+          "id": "bMul",
+          "x": 289,
+          "y": 324,
+          "w": 81,
+          "h": 64,
+          "z": 17,
+          "text": "*",
+          "style": {
+            "bg": "#203a5d",
+            "color": "#f2b45d",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "button",
+          "id": "b1",
+          "x": 16,
+          "y": 398,
+          "w": 81,
+          "h": 64,
+          "z": 18,
+          "text": "1",
+          "style": {
+            "bg": "#182d49",
+            "color": "#eaf3ff",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "button",
+          "id": "b2",
+          "x": 107,
+          "y": 398,
+          "w": 81,
+          "h": 64,
+          "z": 19,
+          "text": "2",
+          "style": {
+            "bg": "#182d49",
+            "color": "#eaf3ff",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "button",
+          "id": "b3",
+          "x": 198,
+          "y": 398,
+          "w": 81,
+          "h": 64,
+          "z": 20,
+          "text": "3",
+          "style": {
+            "bg": "#182d49",
+            "color": "#eaf3ff",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "button",
+          "id": "bSub",
+          "x": 289,
+          "y": 398,
+          "w": 81,
+          "h": 64,
+          "z": 21,
+          "text": "-",
+          "style": {
+            "bg": "#203a5d",
+            "color": "#f2b45d",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "button",
+          "id": "b0",
+          "x": 16,
+          "y": 472,
+          "w": 81,
+          "h": 64,
+          "z": 22,
+          "text": "0",
+          "style": {
+            "bg": "#182d49",
+            "color": "#eaf3ff",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "button",
+          "id": "bDot",
+          "x": 107,
+          "y": 472,
+          "w": 81,
+          "h": 64,
+          "z": 23,
+          "text": ".",
+          "style": {
+            "bg": "#182d49",
+            "color": "#eaf3ff",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "button",
+          "id": "bEnt",
+          "x": 198,
+          "y": 472,
+          "w": 81,
+          "h": 64,
+          "z": 24,
+          "text": "ENT",
+          "style": {
+            "bg": "#63d68d",
+            "color": "#06281a",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "button",
+          "id": "bAdd",
+          "x": 289,
+          "y": 472,
+          "w": 81,
+          "h": 64,
+          "z": 25,
+          "text": "+",
+          "style": {
+            "bg": "#203a5d",
+            "color": "#f2b45d",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "button",
+          "id": "bClr",
+          "x": 16,
+          "y": 546,
+          "w": 172,
+          "h": 64,
+          "z": 26,
+          "text": "CLR",
+          "style": {
+            "bg": "rgba(242,104,96,0.15)",
+            "color": "#f26860",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        },
+        {
+          "type": "button",
+          "id": "bDrop",
+          "x": 200,
+          "y": 546,
+          "w": 172,
+          "h": 64,
+          "z": 27,
+          "text": "DROP",
+          "style": {
+            "bg": "rgba(242,104,96,0.15)",
+            "color": "#f26860",
+            "radius": "8px",
+            "fontSize": "18px",
+            "bold": true,
+            "fontFamily": "monospace"
+          }
+        }
+      ]
+    }
+  ],
+  "screen": 0,
+  "screenSeq": 2,
+  "device": {
+    "type": "phone",
+    "w": 390,
+    "h": 780
+  },
+  "extensions": [],
+  "workspaceXml": "<xml xmlns=\"https://developers.google.com/blockly/xml\"><variables><variable id=\"vDisp\">disp</variable><variable id=\"vY\">yReg</variable></variables><block type=\"procedures_defnoreturn\" id=\"kmg_*YmSdJRI)$G90I3w\" x=\"12\" y=\"12\"><field name=\"NAME\">updateUI</field><comment pinned=\"false\" h=\"80\" w=\"160\">Describe this function...</comment><statement name=\"STACK\"><block type=\"ui_set_text\" id=\"z*-x9fLhbF{xAI*,V=yO\"><field name=\"COMP\">dispX</field><value name=\"TEXT\"><block type=\"variables_get\" id=\"(CnD7wB.AsfeDIg-sP@3\"><field name=\"VAR\" id=\"vDisp\">disp</field></block></value><next><block type=\"ui_set_text\" id=\"YXoI$7k0g!XmxqYUm:T?\"><field name=\"COMP\">lblY</field><value name=\"TEXT\"><block type=\"variables_get\" id=\",V+EX1g/,uj@by$J6t%y\"><field name=\"VAR\" id=\"vY\">yReg</field></block></value></block></next></block></statement></block><block type=\"app_screen_init\" id=\"dD*_+bKw!Vd?m}yz49fF\" x=\"12\" y=\"252\"><field name=\"SCREEN\">screen1</field><statement name=\"DO\"><block type=\"variables_set\" id=\"]E)L^*+!,%wbYl.ZehG[\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"VALUE\"><block type=\"text\" id=\"-vq9FDB0bPGz;ZNr]-=5\"><field name=\"TEXT\"></field></block></value><next><block type=\"variables_set\" id=\"eNSnONf-3-5O}!C,x|lX\"><field name=\"VAR\" id=\"vY\">yReg</field><value name=\"VALUE\"><block type=\"text\" id=\"j~Ap|mI:@Y*g|8mSk_gK\"><field name=\"TEXT\"></field></block></value><next><block type=\"procedures_callnoreturn\" id=\"VC!17A(ZCkymo~=WNYu.\"><mutation name=\"updateUI\"></mutation></block></next></block></next></block></statement></block><block type=\"ev_click\" id=\"}]*jp)E!YDP4h/$4cq*L\" x=\"12\" y=\"516\"><field name=\"COMP\">b7</field><statement name=\"DO\"><block type=\"text_append\" id=\"!EvG^CqMSl10{C^Xhuus\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"TEXT\"><block type=\"text\" id=\"RRWh=iwJ*`*S$y@]Y_+2\"><field name=\"TEXT\">7</field></block></value><next><block type=\"procedures_callnoreturn\" id=\"-B.xt#LiEI}M#pxub8m~\"><mutation name=\"updateUI\"></mutation></block></next></block></statement></block><block type=\"ev_click\" id=\"*[fS[RdOAW4uOG,KsVDl\" x=\"12\" y=\"732\"><field name=\"COMP\">b8</field><statement name=\"DO\"><block type=\"text_append\" id=\"j5aubwYgZa|H(isM!~B0\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"TEXT\"><block type=\"text\" id=\"X.cBE:p}AEG*fCjH$DWG\"><field name=\"TEXT\">8</field></block></value><next><block type=\"procedures_callnoreturn\" id=\"X9b4tUVvZp2kVEokR|#N\"><mutation name=\"updateUI\"></mutation></block></next></block></statement></block><block type=\"ev_click\" id=\";FXQmfWS6)5o(xv*8S]=\" x=\"12\" y=\"948\"><field name=\"COMP\">b9</field><statement name=\"DO\"><block type=\"text_append\" id=\"]Vrn-9x1CD0eFQRy@zxW\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"TEXT\"><block type=\"text\" id=\"YFj:`Yl~Y`dS-29j]wi]\"><field name=\"TEXT\">9</field></block></value><next><block type=\"procedures_callnoreturn\" id=\"TllC5Sd;|,{_m+lR:;Y#\"><mutation name=\"updateUI\"></mutation></block></next></block></statement></block><block type=\"ev_click\" id=\"BNo]wn$:-$S.e0%fOEC5\" x=\"12\" y=\"1164\"><field name=\"COMP\">bDiv</field><statement name=\"DO\"><block type=\"variables_set\" id=\"(GgDYb=T46}^EDiiV--q\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"VALUE\"><block type=\"math_arithmetic\" id=\"],G+]lec=w`++Gp8.qkd\"><field name=\"OP\">DIVIDE</field><value name=\"A\"><block type=\"variables_get\" id=\"IA/i;g5m#W(j7R^V]X4@\"><field name=\"VAR\" id=\"vY\">yReg</field></block></value><value name=\"B\"><block type=\"variables_get\" id=\"rg~[S9B2+h4K%1YjMp,4\"><field name=\"VAR\" id=\"vDisp\">disp</field></block></value></block></value><next><block type=\"procedures_callnoreturn\" id=\"o3R6f%b_Kj|;SCI^/8,w\"><mutation name=\"updateUI\"></mutation></block></next></block></statement></block><block type=\"ev_click\" id=\"!)tAw@3m^znZb(FGQrAY\" x=\"12\" y=\"1380\"><field name=\"COMP\">b4</field><statement name=\"DO\"><block type=\"text_append\" id=\"s^:)t%}T4ab.fpb5NLA0\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"TEXT\"><block type=\"text\" id=\"$%JawXV}6#0a{FJX{XD^\"><field name=\"TEXT\">4</field></block></value><next><block type=\"procedures_callnoreturn\" id=\"{W%B}zyr_1ZLr5yq|QJI\"><mutation name=\"updateUI\"></mutation></block></next></block></statement></block><block type=\"ev_click\" id=\":vA}Eh.e!pZ/it]xcX/J\" x=\"12\" y=\"1596\"><field name=\"COMP\">b5</field><statement name=\"DO\"><block type=\"text_append\" id=\"fN[mRmiPYsw~[Uwb1[9]\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"TEXT\"><block type=\"text\" id=\"k-k@R9W@]xInz@%0hSDD\"><field name=\"TEXT\">5</field></block></value><next><block type=\"procedures_callnoreturn\" id=\"c,-1Ms+?+psit(@.(#D+\"><mutation name=\"updateUI\"></mutation></block></next></block></statement></block><block type=\"ev_click\" id=\")UV[jN5S48VXw12|eROk\" x=\"12\" y=\"1812\"><field name=\"COMP\">b6</field><statement name=\"DO\"><block type=\"text_append\" id=\"gVOowh.bigq|xcIzG=(A\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"TEXT\"><block type=\"text\" id=\"Zt8lNi-QiD(-pW@3?=_;\"><field name=\"TEXT\">6</field></block></value><next><block type=\"procedures_callnoreturn\" id=\"vO~9k}tpBk(GS#5B~MH%\"><mutation name=\"updateUI\"></mutation></block></next></block></statement></block><block type=\"ev_click\" id=\"h!h+-eItUzFrY{$)U;/J\" x=\"12\" y=\"2028\"><field name=\"COMP\">bMul</field><statement name=\"DO\"><block type=\"variables_set\" id=\"3zG!KVL=0dg.KH);Wohg\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"VALUE\"><block type=\"math_arithmetic\" id=\"3:h{UoJM#y[;NoEfy`=|\"><field name=\"OP\">MULTIPLY</field><value name=\"A\"><block type=\"variables_get\" id=\"d8rbBSW.?:P;,|=RZvJ/\"><field name=\"VAR\" id=\"vY\">yReg</field></block></value><value name=\"B\"><block type=\"variables_get\" id=\"{yU8Y2+}U_yScdL`b*b8\"><field name=\"VAR\" id=\"vDisp\">disp</field></block></value></block></value><next><block type=\"procedures_callnoreturn\" id=\"@uU-t@QK5,$=!tf$m4J^\"><mutation name=\"updateUI\"></mutation></block></next></block></statement></block><block type=\"ev_click\" id=\"O;K8/|HLKpXVJOzqz8Gs\" x=\"12\" y=\"2244\"><field name=\"COMP\">b1</field><statement name=\"DO\"><block type=\"text_append\" id=\"~{(rbuzno2gCMH,Wf8ZD\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"TEXT\"><block type=\"text\" id=\"UiL#1e6.C2?#w!MhVp/h\"><field name=\"TEXT\">1</field></block></value><next><block type=\"procedures_callnoreturn\" id=\"$3=x=xkry$(W}:SPE9bR\"><mutation name=\"updateUI\"></mutation></block></next></block></statement></block><block type=\"ev_click\" id=\"^L|=~[}p*)aaFs1dgcIJ\" x=\"12\" y=\"2460\"><field name=\"COMP\">b2</field><statement name=\"DO\"><block type=\"text_append\" id=\"=F|.EvuyYe(+s8.#PiI}\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"TEXT\"><block type=\"text\" id=\"=Xo2M(lr;Ij`c8%`q3{g\"><field name=\"TEXT\">2</field></block></value><next><block type=\"procedures_callnoreturn\" id=\"nhLs:nGHhYXzN5z8#=[-\"><mutation name=\"updateUI\"></mutation></block></next></block></statement></block><block type=\"ev_click\" id=\"h9UNfQ_2c~!s;Y?:0Oj0\" x=\"12\" y=\"2676\"><field name=\"COMP\">b3</field><statement name=\"DO\"><block type=\"text_append\" id=\"mR]_c$q,re*/i^N|(hdy\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"TEXT\"><block type=\"text\" id=\"6Pdrd,Hbf.MY]$S=*Gc4\"><field name=\"TEXT\">3</field></block></value><next><block type=\"procedures_callnoreturn\" id=\"D:)NS}foVbCimoi/|ald\"><mutation name=\"updateUI\"></mutation></block></next></block></statement></block><block type=\"ev_click\" id=\"HWxgJM{Ah)B312_zVaAm\" x=\"12\" y=\"2892\"><field name=\"COMP\">bSub</field><statement name=\"DO\"><block type=\"variables_set\" id=\"8V}!{=0FnOGaLyI(-4w[\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"VALUE\"><block type=\"math_arithmetic\" id=\".)$RW`bePS55Mgv}`XwK\"><field name=\"OP\">MINUS</field><value name=\"A\"><block type=\"variables_get\" id=\"g5,K7-%.hy0WY$b7P%uo\"><field name=\"VAR\" id=\"vY\">yReg</field></block></value><value name=\"B\"><block type=\"variables_get\" id=\"y;Fz#@pr7p6T/|hgWrfX\"><field name=\"VAR\" id=\"vDisp\">disp</field></block></value></block></value><next><block type=\"procedures_callnoreturn\" id=\"3hqPD:8UPxQo|L)]bC}E\"><mutation name=\"updateUI\"></mutation></block></next></block></statement></block><block type=\"ev_click\" id=\"_@@j2SyiqG;38mpY,2BU\" x=\"12\" y=\"3108\"><field name=\"COMP\">b0</field><statement name=\"DO\"><block type=\"text_append\" id=\"g,7:YLGsGsY~0#u3C9GR\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"TEXT\"><block type=\"text\" id=\"9r:nM*48F^,,6kqR;?GO\"><field name=\"TEXT\">0</field></block></value><next><block type=\"procedures_callnoreturn\" id=\"G47X2_f:TVain/^{|DEA\"><mutation name=\"updateUI\"></mutation></block></next></block></statement></block><block type=\"ev_click\" id=\"|S4oCADVs`diz(!5jN;v\" x=\"12\" y=\"3324\"><field name=\"COMP\">bDot</field><statement name=\"DO\"><block type=\"text_append\" id=\"hIGaujx,ipz3%4Ola7fc\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"TEXT\"><block type=\"text\" id=\"7,:4^4h@gQT98hf*UcHM\"><field name=\"TEXT\">.</field></block></value><next><block type=\"procedures_callnoreturn\" id=\"9%o@}Qh{/!5|+(_g@e*l\"><mutation name=\"updateUI\"></mutation></block></next></block></statement></block><block type=\"ev_click\" id=\"h%`zHD1^Y]p:#t}rw=nN\" x=\"12\" y=\"3540\"><field name=\"COMP\">bEnt</field><statement name=\"DO\"><block type=\"variables_set\" id=\")eD^Ml/L$2`V-qpBk/_^\"><field name=\"VAR\" id=\"vY\">yReg</field><value name=\"VALUE\"><block type=\"variables_get\" id=\":qhV,P5nrp2#U_`,Hfmz\"><field name=\"VAR\" id=\"vDisp\">disp</field></block></value><next><block type=\"variables_set\" id=\"|H#/0Ow4+gdx9QKx^./9\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"VALUE\"><block type=\"text\" id=\"NYHTV)vQAn$H8?VmD0V^\"><field name=\"TEXT\"></field></block></value><next><block type=\"procedures_callnoreturn\" id=\"=Wlw0)g_y=D+pRIse%`o\"><mutation name=\"updateUI\"></mutation></block></next></block></next></block></statement></block><block type=\"ev_click\" id=\"c8dIWcZqsI|/,Jf1#{Bs\" x=\"51\" y=\"3767\"><field name=\"COMP\">bAdd</field><statement name=\"DO\"><block type=\"variables_set\" id=\"C8vN`O1:Jz.h`#cVU^}0\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"VALUE\"><block type=\"math_arithmetic\" id=\"182@:M4mMzSs6}.J.~y%\"><field name=\"OP\">ADD</field><value name=\"A\"><block type=\"conv_to_number\" id=\"l9fx#i[6XHhs2Z8$J.,=\"><value name=\"T\"><block type=\"variables_get\" id=\"GY[:=HI7IHi2V6Vtvz#x\"><field name=\"VAR\" id=\"vY\">yReg</field></block></value></block></value><value name=\"B\"><block type=\"conv_to_number\" id=\"G{[%Y?q(T8VMm_*dR2H1\"><value name=\"T\"><block type=\"variables_get\" id=\"aYw%p!C=I^JWA!,6[e14\"><field name=\"VAR\" id=\"vDisp\">disp</field></block></value></block></value></block></value><next><block type=\"procedures_callnoreturn\" id=\"1t]Dq1US.i#3[^C(Uz[@\"><mutation name=\"updateUI\"></mutation></block></next></block></statement></block><block type=\"ev_click\" id=\"#L[8#5do[W7JwL1^tACP\" x=\"12\" y=\"4020\"><field name=\"COMP\">bClr</field><statement name=\"DO\"><block type=\"variables_set\" id=\"58I3Ml^5K[Md3N4m?Ur=\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"VALUE\"><block type=\"text\" id=\"`fe]AgVJ^Wa!%Z1B*K]`\"><field name=\"TEXT\"></field></block></value><next><block type=\"variables_set\" id=\"ZB)U_;sp:ZIPi1VE_`NU\"><field name=\"VAR\" id=\"vY\">yReg</field><value name=\"VALUE\"><block type=\"text\" id=\"rTya,y$,l?RvpKc^C2H=\"><field name=\"TEXT\"></field></block></value><next><block type=\"procedures_callnoreturn\" id=\"l~^P,b@LDMqi9=c0enxz\"><mutation name=\"updateUI\"></mutation></block></next></block></next></block></statement></block><block type=\"ev_click\" id=\"iGT=P01Q,fN6zY]Qx@,_\" x=\"12\" y=\"4284\"><field name=\"COMP\">bDrop</field><statement name=\"DO\"><block type=\"variables_set\" id=\"VZBytE$kzcLkR.TV1v99\"><field name=\"VAR\" id=\"vDisp\">disp</field><value name=\"VALUE\"><block type=\"variables_get\" id=\",K)U^N5[3CR:XZ=[jKIR\"><field name=\"VAR\" id=\"vY\">yReg</field></block></value><next><block type=\"variables_set\" id=\"z:FFj_^uv~,m_Ez^TX,;\"><field name=\"VAR\" id=\"vY\">yReg</field><value name=\"VALUE\"><block type=\"text\" id=\"h*On6+a+.#g?,8y0YdK=\"><field name=\"TEXT\"></field></block></value><next><block type=\"procedures_callnoreturn\" id=\"GQeXTv.z)8UKU5%s,4AB\"><mutation name=\"updateUI\"></mutation></block></next></block></next></block></statement></block></xml>"
+}
