@@ -1,0 +1,493 @@
+{
+  "format": "wai-extension",
+  "name": "extra mouse functions",
+  "version": "1.2.0",
+  "description": "Screen-index repair: designer names and real DOM ids can drift (a single 'Screen 1' may really be screen2). Handlers now bind to the real element whether you type 'Screen 1', 'screen1', 'screen2', 'current screen' or 'any'; id reporters show screens as screen1..screenN in visual order. New: real DOM id of, screen number of, number of screens. Also: screen click / double-click hats, last-click X/Y and color, pointer X/Y on screen and canvas, hover/click memory, enter/leave/double/right-click hats, canvas click hats, swipe direction/distance/threshold, live color sampling (r,g,b / hex / channels). Screen color samples the live DOM (canvas/image/video pixels when readable, SVG fill, else computed background) — browsers cannot read OS-level pixels without a capture permission. Offline, no libraries.",
+  "hue": 190,
+  "ns": "mousex",
+  "scripts": [],
+  "setupCode": "",
+  "runtimeCode": "/* WAI Extra Mouse Functions v1.2 — screen-index repair + screen click hats.\n   Screen ids in the DOM can drift: a single 'Screen 1' may really be screen2.\n   Registration accepts real ids, display names and 1-based ordinals alike and\n   binds to the real element; id reporters show screens as screen1..screenN in\n   visual order. Pointer tracking, hover/click memory, enter/leave/double/right\n   hats, canvas click hats, swipes (also on cancelled gestures), click-point\n   memory, color sampling. Offline, defensive, no libraries.\n   Screen color samples the live DOM (canvas/image/video pixels when readable,\n   SVG fill, else computed background) — no OS pixel access without capture. */\nwindow.W = window.W || {};\nW.ext = W.ext || {};\nW.ext.mousex = W.ext.mousex || {};\n(function(){\n'use strict';\nvar T = W.ext.mousex;\nif(T.__installed) return;\nT.__installed = true;\nvar D = document;\nT.lastError = '';\nfunction num(v,d){ var n = Number(v); return isNaN(n) ? d : n; }\nfunction cl(v,a,b){ return Math.max(a, Math.min(b, v)); }\nfunction own(o,k){ return Object.prototype.hasOwnProperty.call(o,k); }\nfunction nid(v){ return String(v==null?'':v).trim(); }\nfunction norm(v){ return String(v==null?'':v).toLowerCase().replace(/[^a-z0-9]/g,''); }\nfunction el(id){ try{ return D.getElementById(nid(id)); }catch(e){ return null; } }\nfunction err(e){ T.lastError = String(e && e.message || e); }\nfunction screens(){ return D.querySelectorAll('.wai-screen'); }\nfunction screenIndex(node){\n  var scs = screens();\n  for(var i=0;i<scs.length;i++){ if(scs[i] === node) return i+1; }\n  return 0;\n}\nfunction friendlyId(node){\n  if(!node || node.nodeType !== 1) return '';\n  try{ if(node.classList && node.classList.contains('wai-screen')){\n    var n = screenIndex(node); if(n) return 'screen'+n; } }catch(e){}\n  return node.id || '';\n}\nfunction idOf(node){\n  var n = node, d = 0;\n  while(n && n.nodeType === 1 && d < 40){\n    if(n.id || (n.classList && n.classList.contains('wai-screen'))) return friendlyId(n);\n    n = n.parentNode; d++;\n  }\n  return '';\n}\nfunction appEl(){ return el('app'); }\nfunction curScreenEl(){\n  try{ if(window.W && W.current){ var e = el(W.current); if(e) return e; } }catch(x){}\n  var scs = screens();\n  for(var i=0;i<scs.length;i++){ if(scs[i].style.display !== 'none') return scs[i]; }\n  return scs[0] || null;\n}\nfunction appRect(){\n  try{ var a = appEl(); if(a) return a.getBoundingClientRect(); }catch(e){}\n  return { left:0, top:0, width:(window.innerWidth||0), height:(window.innerHeight||0) };\n}\nvar idCache = {};\nfunction findEl(key){\n  if(!key) return null;\n  if(key === '*') return D.body || D.documentElement;\n  if(key === '@app') return appEl() || curScreenEl() || D.body;\n  if(key === '@screen') return curScreenEl() || appEl() || D.body;\n  var cid = idCache[key];\n  if(cid){ var e = D.getElementById(cid); if(e) return e; delete idCache[key]; }\n  var all = D.querySelectorAll('[id]'), i;\n  for(i=0;i<all.length;i++){ if(all[i].id && norm(all[i].id) === key){ idCache[key] = all[i].id; return all[i]; } }\n  if(key.indexOf('screen') === 0 && key.length > 6){\n    var n = parseInt(key.slice(6),10);\n    if(String(n) === key.slice(6)){ var scs = screens(); if(n >= 1 && scs[n-1]){ idCache[key] = scs[n-1].id; return scs[n-1]; } }\n  }\n  return null;\n}\nfunction canonical(id){\n  var raw = nid(id), s = raw.toLowerCase();\n  if(s === '' || s === 'screen' || s === 'current' || s === 'current screen' || s === 'this screen') return '@screen';\n  if(s === 'app') return '@app';\n  if(s === 'any' || s === 'anywhere' || s === 'all' || s === '*') return '*';\n  var ex = el(raw);\n  if(ex) return norm(ex.id);\n  var t = s.split(' ').join('');\n  if(t.indexOf('screen') === 0 && t.length > 6){\n    var n = parseInt(t.slice(6),10);\n    if(String(n) === t.slice(6)){ var scs = screens(); if(n >= 1 && scs[n-1]) return norm(scs[n-1].id); }\n  }\n  var e = findEl(norm(raw));\n  if(e && e.id) return norm(e.id);\n  return norm(raw);\n}\nvar px = 0, py = 0, hasPos = false;\nvar hoverId = '', clickId = '', clickX = 0, clickY = 0, clickCol = null;\nvar swipeDir = 'none', swipeId = '', swipeDist = 0, threshold = 30;\nvar enterH = {}, leaveH = {}, dblH = {}, rightH = {}, tapH = {}, swipeH = {};\nvar gClickH = [], gDblH = [];\nvar ptrs = {};\nvar cache = { t:0, x:0, y:0, col:null };\nvar scratch = null, sctx = null;\nfunction fireList(l){ for(var i=0;i<l.length;i++){ try{ l[i](); }catch(e){ console.error(e); } } }\nfunction fireAll(groups){ for(var i=0;i<groups.length;i++){ fireList(groups[i]); } }\nfunction reg(map,id,fn){\n  var k = canonical(id);\n  if(!k || typeof fn !== 'function') return false;\n  (map[k] = map[k] || []).push(fn);\n  return true;\n}\nfunction hits(map,target,rel){\n  var out = [];\n  for(var k in map){\n    if(!own(map,k)) continue;\n    var e = findEl(k);\n    if(!e) continue;\n    try{ if(e.contains(target) && (!rel || !e.contains(rel))) out.push(map[k]); }catch(x){}\n  }\n  return out;\n}\nfunction move(cx,cy){\n  px = cl(num(cx,px),-100000,100000);\n  py = cl(num(cy,py),-100000,100000);\n  hasPos = true;\n}\nfunction inApp(target){\n  var a = appEl();\n  if(!a) return true;\n  try{ return a === target || a.contains(target); }catch(e){ return false; }\n}\nfunction hex2(n){ n = cl(Math.round(num(n,0)),0,255).toString(16); return n.length < 2 ? '0'+n : n; }\nfunction hex(c){ return c ? '#'+hex2(c[0])+hex2(c[1])+hex2(c[2]) : '#000000'; }\nfunction rgbText(c){ return c ? c[0]+', '+c[1]+', '+c[2] : '0, 0, 0'; }\nfunction chan(c,k){ return c ? cl(Math.round(num(c[k],0)),0,255) : 0; }\nfunction hexCol(s){\n  var h = s.slice(1);\n  if(h.length === 3) h = h.charAt(0)+h.charAt(0)+h.charAt(1)+h.charAt(1)+h.charAt(2)+h.charAt(2);\n  if(h.length !== 6) return null;\n  var r = parseInt(h.substr(0,2),16), g = parseInt(h.substr(2,2),16), b = parseInt(h.substr(4,2),16);\n  if(isNaN(r) || isNaN(g) || isNaN(b)) return null;\n  return [r,g,b,1];\n}\nfunction parseCol(s){\n  s = String(s==null?'':s).trim().toLowerCase();\n  if(s.charAt(0) === '#') return hexCol(s);\n  if(s.indexOf('rgb') === 0){\n    var a = s.indexOf('('), b = s.lastIndexOf(')');\n    if(a >= 0 && b > a){\n      var p = s.slice(a+1,b).split('/').join(' ').split(',').join(' ').split(' ');\n      var v = [];\n      for(var i=0;i<p.length;i++){ if(p[i] !== '') v.push(num(p[i],NaN)); }\n      if(v.length >= 3 && !isNaN(v[0]) && !isNaN(v[1]) && !isNaN(v[2]))\n        return [cl(v[0],0,255),cl(v[1],0,255),cl(v[2],0,255), v.length > 3 ? cl(v[3],0,1) : 1];\n    }\n  }\n  return null;\n}\nfunction domColor(node){\n  var stack = [], n = node, d = 0;\n  while(n && n.nodeType === 1 && d < 40){\n    var c = null;\n    try{\n      var svg = n.namespaceURI === 'http://www.w3.org/2000/svg';\n      c = parseCol(getComputedStyle(n)[svg ? 'fill' : 'backgroundColor']);\n    }catch(e){}\n    if(c && c[3] > 0){ stack.push(c); if(c[3] >= 0.999) break; }\n    n = n.parentNode; d++;\n  }\n  var r = 255, g = 255, b = 255;\n  for(var i = stack.length - 1; i >= 0; i--){\n    var q = stack[i], a = q[3];\n    r = q[0]*a + r*(1-a); g = q[1]*a + g*(1-a); b = q[2]*a + b*(1-a);\n  }\n  return [Math.round(r),Math.round(g),Math.round(b)];\n}\nfunction pix(ctx,x,y){\n  var d = ctx.getImageData(Math.floor(x),Math.floor(y),1,1).data;\n  return [d[0],d[1],d[2],d[3]/255];\n}\nfunction mediaPixel(m,cx,cy,r,nw,nh){\n  if(!nw || !nh || !r.width || !r.height) return null;\n  var fit = 'fill';\n  try{ fit = String(getComputedStyle(m).objectFit || 'fill'); }catch(e){}\n  var dw = r.width, dh = r.height;\n  if(fit === 'contain' || fit === 'cover' || fit === 'scale-down'){\n    var s = fit === 'cover' ? Math.max(r.width/nw, r.height/nh) : Math.min(r.width/nw, r.height/nh);\n    if(fit === 'scale-down' && s > 1) s = 1;\n    dw = nw*s; dh = nh*s;\n  }else if(fit === 'none'){ dw = nw; dh = nh; }\n  var dx = (r.width - dw)/2, dy = (r.height - dh)/2;\n  var u = (cx - r.left - dx)/dw, v = (cy - r.top - dy)/dh;\n  if(u < 0 || v < 0 || u > 1 || v > 1) return null;\n  if(!scratch){\n    scratch = D.createElement('canvas'); scratch.width = 1; scratch.height = 1;\n    sctx = scratch.getContext('2d');\n  }\n  if(!sctx) return null;\n  sctx.clearRect(0,0,1,1);\n  sctx.drawImage(m, cl(Math.floor(u*nw),0,nw-1), cl(Math.floor(v*nh),0,nh-1), 1, 1, 0, 0, 1, 1);\n  var d = sctx.getImageData(0,0,1,1).data;\n  return [d[0],d[1],d[2],d[3]/255];\n}\nfunction sampleAt(x,y){\n  var col = null;\n  try{\n    var e = D.elementFromPoint(x,y);\n    if(e){\n      var r = null;\n      if(e.tagName === 'CANVAS'){\n        try{\n          r = e.getBoundingClientRect();\n          var ctx = e.getContext('2d');\n          if(ctx && r.width && r.height){\n            var c = pix(ctx,(x-r.left)*e.width/r.width,(y-r.top)*e.height/r.height);\n            if(c && c[3] > 0) col = c;\n          }\n        }catch(x2){}\n      }else if(e.tagName === 'IMG' && e.naturalWidth > 0){\n        try{\n          r = e.getBoundingClientRect();\n          var c2 = mediaPixel(e,x,y,r,e.naturalWidth,e.naturalHeight);\n          if(c2 && c2[3] > 0) col = c2;\n        }catch(x2){}\n      }else if(e.tagName === 'VIDEO' && e.videoWidth > 0){\n        try{\n          r = e.getBoundingClientRect();\n          var c3 = mediaPixel(e,x,y,r,e.videoWidth,e.videoHeight);\n          if(c3 && c3[3] > 0) col = c3;\n        }catch(x2){}\n      }\n      if(!col) col = domColor(e);\n    }\n  }catch(x2){ err(x2); }\n  if(!col) col = [0,0,0];\n  return [chan(col,0),chan(col,1),chan(col,2)];\n}\nfunction rememberClick(){\n  var r = appRect();\n  clickX = Math.round(px - r.left);\n  clickY = Math.round(py - r.top);\n  clickCol = sampleAt(px,py);\n}\nfunction downAt(key,cx,cy,target){\n  move(cx,cy);\n  var id = idOf(target);\n  if(id){ clickId = id; hoverId = id; }\n  ptrs[key] = { x:px, y:py, el:target };\n  rememberClick();\n}\nfunction fireSwipe(l,dir){\n  for(var i=0;i<l.length;i++){\n    if(l[i].dir === 'any' || l[i].dir === dir){\n      try{ l[i].fn(dir); }catch(e){ console.error(e); }\n    }\n  }\n}\nfunction finishPointer(key){\n  var s = ptrs[key];\n  delete ptrs[key];\n  if(!s) return;\n  var dx = px - s.x, dy = py - s.y;\n  var dist = Math.sqrt(dx*dx + dy*dy);\n  if(dist < threshold) return;\n  var dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');\n  swipeDir = dir; swipeDist = Math.round(dist); swipeId = idOf(s.el);\n  var n = s.el, d = 0, done = {};\n  while(n && n.nodeType === 1 && d < 40){\n    var k = n.id ? norm(n.id) : '';\n    if(k && own(swipeH,k) && !own(done,k)){ done[k] = 1; fireSwipe(swipeH[k],dir); }\n    n = n.parentNode; d++;\n  }\n  if(own(swipeH,'*') && !own(done,'*')){ done['*'] = 1; fireSwipe(swipeH['*'],dir); }\n  if(own(swipeH,'@app') && !own(done,'@app')){\n    var a = findEl('@app');\n    try{ if(a && (a === s.el || a.contains(s.el))){ done['@app'] = 1; fireSwipe(swipeH['@app'],dir); } }catch(x){}\n  }\n  if(own(swipeH,'@screen') && !own(done,'@screen')){\n    var sc = findEl('@screen');\n    try{ if(sc && (sc === s.el || sc.contains(s.el))){ done['@screen'] = 1; fireSwipe(swipeH['@screen'],dir); } }catch(x){}\n  }\n}\nfunction upAt(key,cx,cy){ move(cx,cy); finishPointer(key); }\nfunction on(name,fn){ try{ D.addEventListener(name,fn,true); }catch(e){} }\nfunction anyPtr(){ for(var k in ptrs){ if(own(ptrs,k)) return true; } return false; }\nfunction hasSwipe(){ for(var k in swipeH){ if(own(swipeH,k)) return true; } return false; }\nif('PointerEvent' in window){\n  on('pointermove',function(e){ move(e.clientX,e.clientY); });\n  on('pointerdown',function(e){ downAt('p'+e.pointerId,e.clientX,e.clientY,e.target); });\n  on('pointerup',function(e){ upAt('p'+e.pointerId,e.clientX,e.clientY); });\n  on('pointercancel',function(e){ finishPointer('p'+e.pointerId); });\n}else{\n  on('mousemove',function(e){ move(e.clientX,e.clientY); });\n  on('mousedown',function(e){ downAt('m',e.clientX,e.clientY,e.target); });\n  on('mouseup',function(e){ upAt('m',e.clientX,e.clientY); });\n  on('touchstart',function(e){ var t=e.changedTouches[0]; if(t) downAt('t'+t.identifier,t.clientX,t.clientY,e.target); });\n  on('touchmove',function(e){ var t=e.changedTouches[0]; if(t) move(t.clientX,t.clientY); });\n  on('touchend',function(e){ var t=e.changedTouches[0]; if(t) upAt('t'+t.identifier,t.clientX,t.clientY); });\n  on('touchcancel',function(e){ var t=e.changedTouches[0]; if(t) finishPointer('t'+t.identifier); });\n}\non('dragstart',function(e){ if(hasSwipe() && anyPtr()){ try{ e.preventDefault(); }catch(x){} } });\non('mouseover',function(e){\n  var id = idOf(e.target);\n  if(id) hoverId = id;\n  fireAll(hits(enterH,e.target,e.relatedTarget));\n});\non('mouseout',function(e){ fireAll(hits(leaveH,e.target,e.relatedTarget)); });\non('dblclick',function(e){\n  rememberClick();\n  fireAll(hits(dblH,e.target,null));\n  if(inApp(e.target)) fireList(gDblH);\n});\non('contextmenu',function(e){\n  var m = hits(rightH,e.target,null);\n  if(m.length){ try{ e.preventDefault(); }catch(x){} fireAll(m); }\n});\non('click',function(e){\n  var id = idOf(e.target);\n  if(id) clickId = id;\n  rememberClick();\n  fireAll(hits(tapH,e.target,null));\n  if(inApp(e.target)) fireList(gClickH);\n});\nT.mouseX = function(){ return hasPos ? Math.round(px - appRect().left) : 0; };\nT.mouseY = function(){ return hasPos ? Math.round(py - appRect().top) : 0; };\nfunction canvasInfo(id){\n  if(!hasPos) return null;\n  var c = findEl(canonical(id));\n  if(!c || c.tagName !== 'CANVAS') return null;\n  var r;\n  try{ r = c.getBoundingClientRect(); }catch(e){ return null; }\n  if(!r.width || !r.height) return null;\n  var lw = num(c.getAttribute('data-w'),0) || parseFloat(c.style.width) || r.width;\n  var lh = num(c.getAttribute('data-h'),0) || parseFloat(c.style.height) || r.height;\n  return { c:c, r:r, lw:lw, lh:lh,\n    x:(px - r.left) * lw / r.width,\n    y:(py - r.top) * lh / r.height,\n    bx:(px - r.left) * c.width / r.width,\n    by:(py - r.top) * c.height / r.height };\n}\nT.canvasX = function(id){ var i = canvasInfo(id); return i ? Math.round(i.x) : 0; };\nT.canvasY = function(id){ var i = canvasInfo(id); return i ? Math.round(i.y) : 0; };\nT.overCanvas = function(id){\n  var i = canvasInfo(id);\n  return !!(i && i.x >= 0 && i.y >= 0 && i.x <= i.lw && i.y <= i.lh);\n};\nT.hoverId = function(){ return hoverId; };\nT.clickId = function(){ return clickId; };\nT.clickX = function(){ return clickX; };\nT.clickY = function(){ return clickY; };\nT.clickRGB = function(){ return rgbText(clickCol); };\nT.clickRed = function(){ return chan(clickCol,0); };\nT.clickGreen = function(){ return chan(clickCol,1); };\nT.clickBlue = function(){ return chan(clickCol,2); };\nT.clickHex = function(){ return hex(clickCol); };\nT.realId = function(id){ var e = findEl(canonical(id)); return e && e.id ? e.id : ''; };\nT.screenNumber = function(id){ var e = findEl(canonical(id)); return e ? screenIndex(e) : 0; };\nT.screenCount = function(){ return screens().length; };\nT.screenColor = function(){\n  if(!hasPos) return null;\n  var now = Date.now();\n  if(cache.col && now - cache.t < 40 && cache.x === px && cache.y === py) return cache.col;\n  var col = sampleAt(px,py);\n  cache = { t:now, x:px, y:py, col:col };\n  return col;\n};\nT.canvasColor = function(id){\n  var i = canvasInfo(id);\n  if(!i || i.x < 0 || i.y < 0 || i.x > i.lw || i.y > i.lh) return null;\n  try{\n    var ctx = i.c.getContext('2d');\n    if(!ctx) return null;\n    var c = pix(ctx, cl(i.bx,0,i.c.width-1), cl(i.by,0,i.c.height-1));\n    if(c && c[3] > 0) return [chan(c,0),chan(c,1),chan(c,2)];\n    return domColor(i.c);\n  }catch(x){ err(x); return null; }\n};\nT.screenRGB = function(){ return rgbText(T.screenColor()); };\nT.screenRed = function(){ return chan(T.screenColor(),0); };\nT.screenGreen = function(){ return chan(T.screenColor(),1); };\nT.screenBlue = function(){ return chan(T.screenColor(),2); };\nT.screenHex = function(){ return hex(T.screenColor()); };\nT.canvasRGB = function(id){ return rgbText(T.canvasColor(id)); };\nT.canvasRed = function(id){ return chan(T.canvasColor(id),0); };\nT.canvasGreen = function(id){ return chan(T.canvasColor(id),1); };\nT.canvasBlue = function(id){ return chan(T.canvasColor(id),2); };\nT.canvasHex = function(id){ return hex(T.canvasColor(id)); };\nT.onEnter = function(id,fn){ return reg(enterH,id,fn); };\nT.onLeave = function(id,fn){ return reg(leaveH,id,fn); };\nT.onDouble = function(id,fn){ return reg(dblH,id,fn); };\nT.onRight = function(id,fn){ return reg(rightH,id,fn); };\nT.onCanvasClick = function(id,fn){ return reg(tapH,id,fn); };\nT.onScreenClick = function(fn){ if(typeof fn !== 'function') return false; gClickH.push(fn); return true; };\nT.onScreenDouble = function(fn){ if(typeof fn !== 'function') return false; gDblH.push(fn); return true; };\nT.onSwipe = function(id,dir,fn){\n  var k = canonical(id);\n  if(!k || typeof fn !== 'function') return false;\n  dir = String(dir==null?'any':dir).toLowerCase();\n  if(['any','left','right','up','down'].indexOf(dir) < 0) dir = 'any';\n  (swipeH[k] = swipeH[k] || []).push({ dir:dir, fn:fn });\n  return true;\n};\nT.swipeDirection = function(){ return swipeDir; };\nT.swipeElement = function(){ return swipeId; };\nT.swipeDistance = function(){ return swipeDist; };\nT.setSwipeThreshold = function(v){ threshold = cl(num(v,30),5,500); return threshold; };\nT.lastErrorText = function(){ return T.lastError; };\n})();\n",
+  "blocks": [
+    {
+      "type": "mousex_mouse_x",
+      "kind": "value",
+      "output": "Number",
+      "message": "🖱 mouse X on screen",
+      "args": [],
+      "code": "=W.ext.mousex.mouseX()",
+      "parts": [ { "t": "label", "text": "🖱 mouse X on screen" } ]
+    },
+    {
+      "type": "mousex_mouse_y",
+      "kind": "value",
+      "output": "Number",
+      "message": "🖱 mouse Y on screen",
+      "args": [],
+      "code": "=W.ext.mousex.mouseY()",
+      "parts": [ { "t": "label", "text": "🖱 mouse Y on screen" } ]
+    },
+    {
+      "type": "mousex_canvas_x",
+      "kind": "value",
+      "output": "Number",
+      "message": "🎯 mouse X on canvas %1",
+      "args": [ { "kind": "text", "name": "ID", "text": "canvas1" } ],
+      "code": "=W.ext.mousex.canvasX(@ID)",
+      "parts": [
+        { "t": "label", "text": "🎯 mouse X on canvas" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "canvas1" }
+      ]
+    },
+    {
+      "type": "mousex_canvas_y",
+      "kind": "value",
+      "output": "Number",
+      "message": "🎯 mouse Y on canvas %1",
+      "args": [ { "kind": "text", "name": "ID", "text": "canvas1" } ],
+      "code": "=W.ext.mousex.canvasY(@ID)",
+      "parts": [
+        { "t": "label", "text": "🎯 mouse Y on canvas" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "canvas1" }
+      ]
+    },
+    {
+      "type": "mousex_over_canvas",
+      "kind": "value",
+      "output": "Boolean",
+      "message": "🎯 mouse is over canvas %1",
+      "args": [ { "kind": "text", "name": "ID", "text": "canvas1" } ],
+      "code": "=W.ext.mousex.overCanvas(@ID)",
+      "parts": [
+        { "t": "label", "text": "🎯 mouse is over canvas" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "canvas1" }
+      ]
+    },
+    {
+      "type": "mousex_hover_id",
+      "kind": "value",
+      "output": "String",
+      "message": "👀 last hovered element id",
+      "args": [],
+      "code": "=W.ext.mousex.hoverId()",
+      "parts": [ { "t": "label", "text": "👀 last hovered element id" } ]
+    },
+    {
+      "type": "mousex_click_id",
+      "kind": "value",
+      "output": "String",
+      "message": "👆 last clicked element id",
+      "args": [],
+      "code": "=W.ext.mousex.clickId()",
+      "parts": [ { "t": "label", "text": "👆 last clicked element id" } ]
+    },
+    {
+      "type": "mousex_click_x",
+      "kind": "value",
+      "output": "Number",
+      "message": "👆 last click X on screen",
+      "args": [],
+      "code": "=W.ext.mousex.clickX()",
+      "parts": [ { "t": "label", "text": "👆 last click X on screen" } ]
+    },
+    {
+      "type": "mousex_click_y",
+      "kind": "value",
+      "output": "Number",
+      "message": "👆 last click Y on screen",
+      "args": [],
+      "code": "=W.ext.mousex.clickY()",
+      "parts": [ { "t": "label", "text": "👆 last click Y on screen" } ]
+    },
+    {
+      "type": "mousex_screen_click",
+      "kind": "hat",
+      "message": "🖱 when mouse is clicked on screen do %1",
+      "args": [ { "kind": "statement", "name": "DO" } ],
+      "code": "W.ext.mousex.onScreenClick(async function(){\n%DO});",
+      "parts": [
+        { "t": "label", "text": "🖱 when mouse is clicked on screen do" },
+        { "t": "arg", "kind": "statement", "name": "DO" }
+      ]
+    },
+    {
+      "type": "mousex_screen_double",
+      "kind": "hat",
+      "message": "⚡ when mouse is double clicked on screen do %1",
+      "args": [ { "kind": "statement", "name": "DO" } ],
+      "code": "W.ext.mousex.onScreenDouble(async function(){\n%DO});",
+      "parts": [
+        { "t": "label", "text": "⚡ when mouse is double clicked on screen do" },
+        { "t": "arg", "kind": "statement", "name": "DO" }
+      ]
+    },
+    {
+      "type": "mousex_enter",
+      "kind": "hat",
+      "message": "📥 when mouse enters %1 do %2",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "button1" },
+        { "kind": "statement", "name": "DO" }
+      ],
+      "code": "W.ext.mousex.onEnter(@ID,async function(){\n%DO});",
+      "parts": [
+        { "t": "label", "text": "📥 when mouse enters" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "button1" },
+        { "t": "label", "text": "do" },
+        { "t": "arg", "kind": "statement", "name": "DO" }
+      ]
+    },
+    {
+      "type": "mousex_leave",
+      "kind": "hat",
+      "message": "📤 when mouse leaves %1 do %2",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "button1" },
+        { "kind": "statement", "name": "DO" }
+      ],
+      "code": "W.ext.mousex.onLeave(@ID,async function(){\n%DO});",
+      "parts": [
+        { "t": "label", "text": "📤 when mouse leaves" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "button1" },
+        { "t": "label", "text": "do" },
+        { "t": "arg", "kind": "statement", "name": "DO" }
+      ]
+    },
+    {
+      "type": "mousex_double",
+      "kind": "hat",
+      "message": "⚡ when %1 is double clicked do %2",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "button1" },
+        { "kind": "statement", "name": "DO" }
+      ],
+      "code": "W.ext.mousex.onDouble(@ID,async function(){\n%DO});",
+      "parts": [
+        { "t": "label", "text": "⚡ when" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "button1" },
+        { "t": "label", "text": "is double clicked do" },
+        { "t": "arg", "kind": "statement", "name": "DO" }
+      ]
+    },
+    {
+      "type": "mousex_right",
+      "kind": "hat",
+      "message": "🖱 when %1 is right clicked do %2",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "button1" },
+        { "kind": "statement", "name": "DO" }
+      ],
+      "code": "W.ext.mousex.onRight(@ID,async function(){\n%DO});",
+      "parts": [
+        { "t": "label", "text": "🖱 when" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "button1" },
+        { "t": "label", "text": "is right clicked do" },
+        { "t": "arg", "kind": "statement", "name": "DO" }
+      ]
+    },
+    {
+      "type": "mousex_canvas_click",
+      "kind": "hat",
+      "message": "🎯 when canvas %1 is clicked do %2",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "canvas1" },
+        { "kind": "statement", "name": "DO" }
+      ],
+      "code": "W.ext.mousex.onCanvasClick(@ID,async function(){\n%DO});",
+      "parts": [
+        { "t": "label", "text": "🎯 when canvas" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "canvas1" },
+        { "t": "label", "text": "is clicked do" },
+        { "t": "arg", "kind": "statement", "name": "DO" }
+      ]
+    },
+    {
+      "type": "mousex_canvas_double",
+      "kind": "hat",
+      "message": "⚡ when canvas %1 is double clicked do %2",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "canvas1" },
+        { "kind": "statement", "name": "DO" }
+      ],
+      "code": "W.ext.mousex.onDouble(@ID,async function(){\n%DO});",
+      "parts": [
+        { "t": "label", "text": "⚡ when canvas" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "canvas1" },
+        { "t": "label", "text": "is double clicked do" },
+        { "t": "arg", "kind": "statement", "name": "DO" }
+      ]
+    },
+    {
+      "type": "mousex_canvas_right",
+      "kind": "hat",
+      "message": "🖱 when canvas %1 is right clicked do %2",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "canvas1" },
+        { "kind": "statement", "name": "DO" }
+      ],
+      "code": "W.ext.mousex.onRight(@ID,async function(){\n%DO});",
+      "parts": [
+        { "t": "label", "text": "🖱 when canvas" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "canvas1" },
+        { "t": "label", "text": "is right clicked do" },
+        { "t": "arg", "kind": "statement", "name": "DO" }
+      ]
+    },
+    {
+      "type": "mousex_swipe",
+      "kind": "hat",
+      "message": "👉 when %1 is swiped %2 do %3",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "screen1" },
+        { "kind": "dropdown", "name": "DIR", "options": [["any","any"],["left","left"],["right","right"],["up","up"],["down","down"]] },
+        { "kind": "statement", "name": "DO" }
+      ],
+      "code": "W.ext.mousex.onSwipe(@ID,@DIR,async function(dir){\n%DO});",
+      "parts": [
+        { "t": "label", "text": "👉 when" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "screen1" },
+        { "t": "label", "text": "is swiped" },
+        { "t": "arg", "kind": "dropdown", "name": "DIR", "options": [["any","any"],["left","left"],["right","right"],["up","up"],["down","down"]] },
+        { "t": "label", "text": "do" },
+        { "t": "arg", "kind": "statement", "name": "DO" }
+      ]
+    },
+    {
+      "type": "mousex_swipe_dir",
+      "kind": "value",
+      "output": "String",
+      "message": "🧭 last swipe direction",
+      "args": [],
+      "code": "=W.ext.mousex.swipeDirection()",
+      "parts": [ { "t": "label", "text": "🧭 last swipe direction" } ]
+    },
+    {
+      "type": "mousex_swipe_element",
+      "kind": "value",
+      "output": "String",
+      "message": "👉 last swiped element id",
+      "args": [],
+      "code": "=W.ext.mousex.swipeElement()",
+      "parts": [ { "t": "label", "text": "👉 last swiped element id" } ]
+    },
+    {
+      "type": "mousex_swipe_distance",
+      "kind": "value",
+      "output": "Number",
+      "message": "📏 last swipe distance (px)",
+      "args": [],
+      "code": "=W.ext.mousex.swipeDistance()",
+      "parts": [ { "t": "label", "text": "📏 last swipe distance (px)" } ]
+    },
+    {
+      "type": "mousex_swipe_threshold",
+      "kind": "command",
+      "message": "📏 set swipe threshold to %1 px",
+      "args": [ { "kind": "value", "name": "PX", "check": "Number" } ],
+      "code": "W.ext.mousex.setSwipeThreshold($PX);",
+      "parts": [
+        { "t": "label", "text": "📏 set swipe threshold to" },
+        { "t": "arg", "kind": "value", "name": "PX", "check": "Number" },
+        { "t": "label", "text": "px" }
+      ]
+    },
+    {
+      "type": "mousex_real_id",
+      "kind": "value",
+      "output": "String",
+      "message": "🔎 real DOM id of %1",
+      "args": [ { "kind": "text", "name": "ID", "text": "Screen 1" } ],
+      "code": "=W.ext.mousex.realId(@ID)",
+      "parts": [
+        { "t": "label", "text": "🔎 real DOM id of" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "Screen 1" }
+      ]
+    },
+    {
+      "type": "mousex_screen_number",
+      "kind": "value",
+      "output": "Number",
+      "message": "🔢 screen number of %1 (1 = first)",
+      "args": [ { "kind": "text", "name": "ID", "text": "Screen 1" } ],
+      "code": "=W.ext.mousex.screenNumber(@ID)",
+      "parts": [
+        { "t": "label", "text": "🔢 screen number of" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "Screen 1" },
+        { "t": "label", "text": "(1 = first)" }
+      ]
+    },
+    {
+      "type": "mousex_screen_count",
+      "kind": "value",
+      "output": "Number",
+      "message": "🔢 number of screens",
+      "args": [],
+      "code": "=W.ext.mousex.screenCount()",
+      "parts": [ { "t": "label", "text": "🔢 number of screens" } ]
+    },
+    {
+      "type": "mousex_screen_rgb",
+      "kind": "value",
+      "output": "String",
+      "message": "🎨 screen color at mouse (r,g,b)",
+      "args": [],
+      "code": "=W.ext.mousex.screenRGB()",
+      "parts": [ { "t": "label", "text": "🎨 screen color at mouse (r,g,b)" } ]
+    },
+    {
+      "type": "mousex_screen_red",
+      "kind": "value",
+      "output": "Number",
+      "message": "🔴 red of screen color at mouse (0-255)",
+      "args": [],
+      "code": "=W.ext.mousex.screenRed()",
+      "parts": [ { "t": "label", "text": "🔴 red of screen color at mouse (0-255)" } ]
+    },
+    {
+      "type": "mousex_screen_green",
+      "kind": "value",
+      "output": "Number",
+      "message": "🟢 green of screen color at mouse (0-255)",
+      "args": [],
+      "code": "=W.ext.mousex.screenGreen()",
+      "parts": [ { "t": "label", "text": "🟢 green of screen color at mouse (0-255)" } ]
+    },
+    {
+      "type": "mousex_screen_blue",
+      "kind": "value",
+      "output": "Number",
+      "message": "🔵 blue of screen color at mouse (0-255)",
+      "args": [],
+      "code": "=W.ext.mousex.screenBlue()",
+      "parts": [ { "t": "label", "text": "🔵 blue of screen color at mouse (0-255)" } ]
+    },
+    {
+      "type": "mousex_screen_hex",
+      "kind": "value",
+      "output": "String",
+      "message": "🎨 screen color at mouse (hex)",
+      "args": [],
+      "code": "=W.ext.mousex.screenHex()",
+      "parts": [ { "t": "label", "text": "🎨 screen color at mouse (hex)" } ]
+    },
+    {
+      "type": "mousex_click_rgb",
+      "kind": "value",
+      "output": "String",
+      "message": "🎨 color at last click (r,g,b)",
+      "args": [],
+      "code": "=W.ext.mousex.clickRGB()",
+      "parts": [ { "t": "label", "text": "🎨 color at last click (r,g,b)" } ]
+    },
+    {
+      "type": "mousex_click_red",
+      "kind": "value",
+      "output": "Number",
+      "message": "🔴 red at last click (0-255)",
+      "args": [],
+      "code": "=W.ext.mousex.clickRed()",
+      "parts": [ { "t": "label", "text": "🔴 red at last click (0-255)" } ]
+    },
+    {
+      "type": "mousex_click_green",
+      "kind": "value",
+      "output": "Number",
+      "message": "🟢 green at last click (0-255)",
+      "args": [],
+      "code": "=W.ext.mousex.clickGreen()",
+      "parts": [ { "t": "label", "text": "🟢 green at last click (0-255)" } ]
+    },
+    {
+      "type": "mousex_click_blue",
+      "kind": "value",
+      "output": "Number",
+      "message": "🔵 blue at last click (0-255)",
+      "args": [],
+      "code": "=W.ext.mousex.clickBlue()",
+      "parts": [ { "t": "label", "text": "🔵 blue at last click (0-255)" } ]
+    },
+    {
+      "type": "mousex_click_hex",
+      "kind": "value",
+      "output": "String",
+      "message": "🎨 color at last click (hex)",
+      "args": [],
+      "code": "=W.ext.mousex.clickHex()",
+      "parts": [ { "t": "label", "text": "🎨 color at last click (hex)" } ]
+    },
+    {
+      "type": "mousex_canvas_rgb",
+      "kind": "value",
+      "output": "String",
+      "message": "🎨 canvas %1 color at mouse (r,g,b)",
+      "args": [ { "kind": "text", "name": "ID", "text": "canvas1" } ],
+      "code": "=W.ext.mousex.canvasRGB(@ID)",
+      "parts": [
+        { "t": "label", "text": "🎨 canvas" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "canvas1" },
+        { "t": "label", "text": "color at mouse (r,g,b)" }
+      ]
+    },
+    {
+      "type": "mousex_canvas_red",
+      "kind": "value",
+      "output": "Number",
+      "message": "🔴 red of canvas %1 color at mouse (0-255)",
+      "args": [ { "kind": "text", "name": "ID", "text": "canvas1" } ],
+      "code": "=W.ext.mousex.canvasRed(@ID)",
+      "parts": [
+        { "t": "label", "text": "🔴 red of canvas" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "canvas1" },
+        { "t": "label", "text": "color at mouse (0-255)" }
+      ]
+    },
+    {
+      "type": "mousex_canvas_green",
+      "kind": "value",
+      "output": "Number",
+      "message": "🟢 green of canvas %1 color at mouse (0-255)",
+      "args": [ { "kind": "text", "name": "ID", "text": "canvas1" } ],
+      "code": "=W.ext.mousex.canvasGreen(@ID)",
+      "parts": [
+        { "t": "label", "text": "🟢 green of canvas" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "canvas1" },
+        { "t": "label", "text": "color at mouse (0-255)" }
+      ]
+    },
+    {
+      "type": "mousex_canvas_blue",
+      "kind": "value",
+      "output": "Number",
+      "message": "🔵 blue of canvas %1 color at mouse (0-255)",
+      "args": [ { "kind": "text", "name": "ID", "text": "canvas1" } ],
+      "code": "=W.ext.mousex.canvasBlue(@ID)",
+      "parts": [
+        { "t": "label", "text": "🔵 blue of canvas" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "canvas1" },
+        { "t": "label", "text": "color at mouse (0-255)" }
+      ]
+    },
+    {
+      "type": "mousex_canvas_hex",
+      "kind": "value",
+      "output": "String",
+      "message": "🎨 canvas %1 color at mouse (hex)",
+      "args": [ { "kind": "text", "name": "ID", "text": "canvas1" } ],
+      "code": "=W.ext.mousex.canvasHex(@ID)",
+      "parts": [
+        { "t": "label", "text": "🎨 canvas" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "canvas1" },
+        { "t": "label", "text": "color at mouse (hex)" }
+      ]
+    },
+    {
+      "type": "mousex_last_error",
+      "kind": "value",
+      "output": "String",
+      "message": "⚠ last mouse error text",
+      "args": [],
+      "code": "=W.ext.mousex.lastErrorText()",
+      "parts": [ { "t": "label", "text": "⚠ last mouse error text" } ]
+    }
+  ]
+}

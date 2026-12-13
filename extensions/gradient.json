@@ -1,0 +1,364 @@
+{
+  "format": "wai-extension",
+  "name": "Gradient",
+  "version": "1.0.0",
+  "description": "Paint real CSS gradients on the background of any component or screen — buttons, labels, canvas, inputs, lists, modals, screens and more. Linear in four directions (top-down, left-right, left top to right bottom, right top to left bottom) or any angle, three-stop blends, radial, seamless conic, twelve curated presets, smooth animated flow driven by one shared requestAnimationFrame loop, and gradient text. Colors accept the Colors-drawer blocks, raw R/G/B numbers (type them or plug a slider / value reporter), or hex with or without '#'. The target is an ID field: 'button1', 'canvas1', 'screen1', 'Screen 1', 'current screen' and 'app' all resolve; use the 'available component ids' reporter to list them. Clearing restores the exact background the component had from its properties — background-color is never modified, so the property color comes back untouched. Gradients paint the background layer, behind content (an opaque photo or canvas artwork still covers it). Offline, no libraries.",
+  "hue": 285,
+  "ns": "gradient",
+  "scripts": [],
+  "setupCode": "",
+  "runtimeCode": "/* WAI Gradient v1 — background gradients for any component or screen.\n   Linear (4 directions or any angle), 3-stop, radial, seamless conic, presets,\n   animated flow and gradient text. Clearing restores the exact background the\n   element had from its properties; background-color is never touched.\n   One shared rAF loop drives every animation and stops itself when idle.\n   Offline, defensive, no libraries. */\nwindow.W = window.W || {};\nW.ext = W.ext || {};\nW.ext.gradient = W.ext.gradient || {};\n(function(){\n'use strict';\nvar T = W.ext.gradient;\nif(T.__installed) return;\nT.__installed = true;\nvar D = document;\nT.lastError = '';\nfunction num(v,d){ if(v===''||v==null) return d; var n = Number(v); return isNaN(n) ? d : n; }\nfunction cl(v,a,b){ return Math.max(a, Math.min(b, v)); }\nfunction own(o,k){ return Object.prototype.hasOwnProperty.call(o,k); }\nfunction nid(v){ return String(v==null?'':v).trim(); }\nfunction norm(v){ return String(v==null?'':v).toLowerCase().replace(/[^a-z0-9]/g,''); }\nfunction err(e){ T.lastError = String(e && e.message || e); }\nfunction toast(m){ try{ if(window.W && W.toast) W.toast(m,3); }catch(e){} }\nfunction hex2(n){ n = cl(Math.round(num(n,0)),0,255).toString(16); return n.length < 2 ? '0'+n : n; }\nvar probe = null;\ntry{ probe = D.createElement('canvas').getContext('2d'); }catch(e){ probe = null; }\nfunction color(c,fb){\n  var s = nid(c);\n  if(!s) return fb;\n  if(/^[0-9a-fA-F]{3}$/.test(s) || /^[0-9a-fA-F]{6}$/.test(s)) s = '#'+s;\n  if(!probe) return s;\n  try{\n    probe.fillStyle = '#000000'; probe.fillStyle = s; var v1 = probe.fillStyle;\n    probe.fillStyle = '#ffffff'; probe.fillStyle = s; var v2 = probe.fillStyle;\n    if(v1 !== v2) return fb;\n    return v1;\n  }catch(e){ return fb; }\n}\nvar DIRMAP = { tobottom:'to bottom', toright:'to right', tobottomright:'to bottom right',\n  tobottomleft:'to bottom left', totop:'to top', toleft:'to left', totopright:'to top right',\n  totopleft:'to top left', topdown:'to bottom', leftright:'to right', vertical:'to bottom',\n  horizontal:'to right', diagonal:'to bottom right' };\nfunction dir(v){ var s = norm(v); return own(DIRMAP,s) ? DIRMAP[s] : 'to bottom'; }\nvar PRESETS = {\n  sunset:['#ff9e00','#ff0a54','#7209b7'],\n  ocean:['#03045e','#0077b6','#00b4d8'],\n  aurora:['#06d6a0','#4cc9f0','#7209b7'],\n  ember:['#7f0000','#d00000','#ffba08'],\n  grape:['#3a0ca3','#7209b7','#f72585'],\n  mint:['#0b6e4f','#2ec4b6','#cbf3f0'],\n  gold:['#7f4f24','#d4a017','#ffe066'],\n  midnight:['#000814','#003566','#4361ee'],\n  forest:['#081c15','#1b4332','#52b788'],\n  rose:['#ff0a54','#ff5c8a','#ffd6e0'],\n  steel:['#14213d','#4a5f7a','#cbd5e1'],\n  cyber:['#00f5d4','#00bbf9','#f15bb5']\n};\nvar idCache = {}, seq = 0;\nfunction screens(){ return D.querySelectorAll('.wai-screen'); }\nfunction appEl(){ return D.getElementById('app'); }\nfunction curScreen(){\n  try{ if(window.W && W.current){ var e = D.getElementById(W.current); if(e) return e; } }catch(x){}\n  var sc = screens();\n  for(var i=0;i<sc.length;i++){ if(sc[i].style.display !== 'none') return sc[i]; }\n  return sc[0] || null;\n}\nfunction findEl(v){\n  var raw = nid(v);\n  if(!raw) return curScreen();\n  var low = raw.toLowerCase();\n  if(low==='screen'||low==='current'||low==='current screen'||low==='this screen') return curScreen();\n  if(low==='app') return appEl();\n  var e = D.getElementById(raw);\n  if(e) return e;\n  var k = norm(raw), cid = idCache[k];\n  if(cid){ var c = D.getElementById(cid); if(c) return c; delete idCache[k]; }\n  var t = low.split(' ').join('');\n  if(t.indexOf('screen') === 0 && t.length > 6){\n    var n = parseInt(t.slice(6),10);\n    if(String(n) === t.slice(6)){ var sc = screens(); if(n >= 1 && sc[n-1]){ idCache[k] = sc[n-1].id; return sc[n-1]; } }\n  }\n  var all = D.querySelectorAll('[id]');\n  for(var i=0;i<all.length;i++){ if(all[i].id && norm(all[i].id) === k){ idCache[k] = all[i].id; return all[i]; } }\n  return null;\n}\nfunction keyOf(el){ return el && el.id ? norm(el.id) : ''; }\nvar recs = {}, saved = {}, anims = {};\nvar rafId = null, lastT = 0;\nfunction hasAnims(){ for(var k in anims){ if(own(anims,k)) return true; } return false; }\nfunction save(el,k){\n  if(saved[k]) return;\n  saved[k] = { bi:el.style.backgroundImage, bs:el.style.backgroundSize, bp:el.style.backgroundPosition,\n    br:el.style.backgroundRepeat, bc:el.style.backgroundClip, wbc:el.style.webkitBackgroundClip,\n    wtc:el.style.webkitTextFillColor, col:el.style.color };\n}\nfunction paint(id,spec,asText){\n  var el = findEl(id);\n  if(!el){ T.lastError = 'No component named '+nid(id); toast('Gradient: '+T.lastError); return false; }\n  if(!el.id) el.id = 'wai_grad_'+(++seq);\n  var k = keyOf(el);\n  try{\n    save(el,k);\n    el.style.backgroundImage = spec.css;\n    el.style.backgroundRepeat = 'no-repeat';\n    if(!anims[k]){ el.style.backgroundSize = saved[k].bs || ''; el.style.backgroundPosition = saved[k].bp || ''; }\n    if(asText){\n      el.style.webkitBackgroundClip = 'text';\n      el.style.backgroundClip = 'text';\n      el.style.webkitTextFillColor = 'transparent';\n      el.style.color = 'transparent';\n    }else{\n      el.style.webkitBackgroundClip = saved[k].wbc || '';\n      el.style.backgroundClip = saved[k].bc || '';\n      el.style.webkitTextFillColor = saved[k].wtc || '';\n      el.style.color = saved[k].col || '';\n    }\n    recs[k] = { el:el, kind:spec.kind, cols:spec.cols, deg:spec.deg, text:!!asText };\n    return true;\n  }catch(e){ err(e); return false; }\n}\nfunction lin(d,cols){ return 'linear-gradient('+d+', '+cols.join(', ')+')'; }\nfunction mk(css,kind,cols,deg){ return { css:css, kind:kind, cols:cols, deg:deg||0 }; }\nfunction loop(now){\n  rafId = null;\n  var dt = lastT ? Math.min(0.05,(now-lastT)/1000) : 0.016;\n  lastT = now;\n  var any = false;\n  for(var k in anims){\n    if(!own(anims,k)) continue;\n    any = true;\n    var a = anims[k], r = recs[k];\n    a.phase = (a.phase + dt*a.speed) % 360;\n    try{\n      if(r && r.kind === 'conic'){\n        a.el.style.backgroundImage = 'conic-gradient(from '+a.phase.toFixed(1)+'deg at 50% 50%, '+r.cols.join(', ')+', '+r.cols[0]+')';\n      }else{\n        var s = (1 - Math.cos(a.phase*Math.PI/180))/2, p = s*100;\n        a.el.style.backgroundPosition = p.toFixed(2)+'% '+(100-p).toFixed(2)+'%';\n      }\n    }catch(e){}\n  }\n  if(any) rafId = requestAnimationFrame(loop); else lastT = 0;\n}\nfunction kick(){ if(rafId === null && hasAnims() && !D.hidden){ lastT = 0; rafId = requestAnimationFrame(loop); } }\nfunction stopAnim(k){\n  var a = anims[k];\n  if(a){\n    delete anims[k];\n    try{ a.el.style.backgroundSize = (saved[k] && saved[k].bs) || ''; a.el.style.backgroundPosition = (saved[k] && saved[k].bp) || ''; }catch(e){}\n  }\n  if(!hasAnims() && rafId !== null){ try{ cancelAnimationFrame(rafId); }catch(e){} rafId = null; lastT = 0; }\n}\nT.set = function(id,d,a,b){\n  var cols = [color(a,'#4da3ff'), color(b,'#e070ac')], dd = dir(d);\n  return paint(id, mk(lin(dd,cols),'linear',cols,0), false);\n};\nT.hex = function(id,d,a,b){ return T.set(id,d,a,b); };\nT.rgb = function(id,d,r1,g1,b1,r2,g2,b2){\n  var c1 = '#'+hex2(r1)+hex2(g1)+hex2(b1), c2 = '#'+hex2(r2)+hex2(g2)+hex2(b2);\n  var cols = [c1,c2], dd = dir(d);\n  return paint(id, mk(lin(dd,cols),'linear',cols,0), false);\n};\nT.angle = function(id,deg,a,b){\n  var A = cl(num(deg,90),-3600,3600), cols = [color(a,'#4da3ff'), color(b,'#e070ac')];\n  return paint(id, mk('linear-gradient('+A+'deg, '+cols.join(', ')+')','linear',cols,A), false);\n};\nT.three = function(id,d,a,b,c){\n  var cols = [color(a,'#4da3ff'), color(b,'#9d86f5'), color(c,'#e070ac')], dd = dir(d);\n  return paint(id, mk(lin(dd,cols),'linear',cols,0), false);\n};\nT.preset = function(id,name,d){\n  var k = norm(name), p = own(PRESETS,k) ? PRESETS[k] : PRESETS.sunset;\n  var cols = p.slice(), dd = dir(d);\n  return paint(id, mk(lin(dd,cols),'linear',cols,0), false);\n};\nT.radial = function(id,shape,a,b){\n  var s = norm(shape) === 'ellipse' ? 'ellipse' : 'circle';\n  var cols = [color(a,'#4da3ff'), color(b,'#0e3a5d')];\n  return paint(id, mk('radial-gradient('+s+' at 50% 50%, '+cols.join(', ')+')','radial',cols,0), false);\n};\nT.conic = function(id,deg,a,b){\n  var A = cl(num(deg,0),-3600,3600), c1 = color(a,'#4da3ff'), c2 = color(b,'#e070ac');\n  var cols = [c1,c2];\n  return paint(id, mk('conic-gradient(from '+A+'deg at 50% 50%, '+c1+', '+c2+', '+c1+')','conic',cols,A), false);\n};\nT.text = function(id,d,a,b){\n  var cols = [color(a,'#ff0a54'), color(b,'#4cc9f0')], dd = dir(d);\n  return paint(id, mk(lin(dd,cols),'linear',cols,0), true);\n};\nT.animate = function(id,speed){\n  var el = findEl(id);\n  if(!el){ T.lastError = 'No component named '+nid(id); toast('Gradient: '+T.lastError); return false; }\n  var k = keyOf(el);\n  if(!recs[k]){ T.lastError = 'Set a gradient before animating'; toast('Gradient: set a gradient on '+nid(id)+' first'); return false; }\n  var sp = cl(num(speed,30),0,400);\n  if(sp <= 0){ stopAnim(k); return true; }\n  var prev = anims[k] ? anims[k].phase : 0;\n  try{ if(recs[k].kind !== 'conic'){ el.style.backgroundSize = '300% 300%'; el.style.backgroundRepeat = 'no-repeat'; } }catch(e){}\n  anims[k] = { el:el, speed:sp, phase:prev };\n  kick();\n  return true;\n};\nT.stop = function(id){ var el = findEl(id); if(!el) return false; stopAnim(keyOf(el)); return true; };\nT.clear = function(id){\n  var el = findEl(id);\n  if(!el) return false;\n  var k = keyOf(el);\n  stopAnim(k);\n  var s = saved[k];\n  try{\n    if(s){\n      el.style.backgroundImage = s.bi; el.style.backgroundSize = s.bs; el.style.backgroundPosition = s.bp;\n      el.style.backgroundRepeat = s.br; el.style.backgroundClip = s.bc; el.style.webkitBackgroundClip = s.wbc;\n      el.style.webkitTextFillColor = s.wtc; el.style.color = s.col;\n      delete saved[k];\n    }else{ el.style.backgroundImage = ''; }\n  }catch(e){ err(e); }\n  delete recs[k];\n  return true;\n};\nT.clearAll = function(){\n  var ks = [], k;\n  for(k in recs){ if(own(recs,k)) ks.push(k); }\n  for(var i=0;i<ks.length;i++){ var r = recs[ks[i]]; if(r && r.el) T.clear(r.el.id); }\n  return ks.length;\n};\nT.css = function(id){ var el = findEl(id); if(!el) return ''; try{ return el.style.backgroundImage || ''; }catch(e){ return ''; } };\nT.isOn = function(id){ var el = findEl(id); if(!el) return false; return !!recs[keyOf(el)]; };\nT.count = function(){ var n = 0; for(var k in recs){ if(own(recs,k)) n++; } return n; };\nT.ids = function(){\n  var out = [], seen = {}, sc = screens(), i, j;\n  for(i=0;i<sc.length;i++){ if(sc[i].id && !own(seen,sc[i].id)){ seen[sc[i].id] = 1; out.push(sc[i].id); } }\n  for(i=0;i<sc.length;i++){\n    var kids = sc[i].querySelectorAll('[id]');\n    for(j=0;j<kids.length;j++){ var id = kids[j].id; if(id && !own(seen,id)){ seen[id] = 1; out.push(id); } }\n  }\n  return out.join(', ');\n};\nT.exists = function(id){ return !!findEl(id); };\nT.lastErrorText = function(){ return T.lastError; };\ntry{ D.addEventListener('visibilitychange', function(){\n  if(D.hidden){ if(rafId !== null){ try{ cancelAnimationFrame(rafId); }catch(e){} rafId = null; lastT = 0; } }\n  else kick();\n}); }catch(e){}\n})();\n",
+  "blocks": [
+    {
+      "type": "gradient_set",
+      "kind": "command",
+      "message": "🌈 set gradient on %1 direction %2 from %3 to %4",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "button1" },
+        { "kind": "dropdown", "name": "DIR", "options": [["top → down","to bottom"],["left → right","to right"],["left top → right bottom","to bottom right"],["right top → left bottom","to bottom left"]] },
+        { "kind": "value", "name": "FROM", "check": "String" },
+        { "kind": "value", "name": "TO", "check": "String" }
+      ],
+      "code": "W.ext.gradient.set(@ID,@DIR,$FROM,$TO);",
+      "parts": [
+        { "t": "label", "text": "🌈 set gradient on" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "button1" },
+        { "t": "label", "text": "direction" },
+        { "t": "arg", "kind": "dropdown", "name": "DIR", "options": [["top → down","to bottom"],["left → right","to right"],["left top → right bottom","to bottom right"],["right top → left bottom","to bottom left"]] },
+        { "t": "label", "text": "from" },
+        { "t": "arg", "kind": "value", "name": "FROM", "check": "String" },
+        { "t": "label", "text": "to" },
+        { "t": "arg", "kind": "value", "name": "TO", "check": "String" }
+      ]
+    },
+    {
+      "type": "gradient_rgb",
+      "kind": "command",
+      "message": "🌈 set gradient on %1 direction %2 from R %3 G %4 B %5 to R %6 G %7 B %8",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "button1" },
+        { "kind": "dropdown", "name": "DIR", "options": [["top → down","to bottom"],["left → right","to right"],["left top → right bottom","to bottom right"],["right top → left bottom","to bottom left"]] },
+        { "kind": "value", "name": "R1", "check": "Number" },
+        { "kind": "value", "name": "G1", "check": "Number" },
+        { "kind": "value", "name": "B1", "check": "Number" },
+        { "kind": "value", "name": "R2", "check": "Number" },
+        { "kind": "value", "name": "G2", "check": "Number" },
+        { "kind": "value", "name": "B2", "check": "Number" }
+      ],
+      "code": "W.ext.gradient.rgb(@ID,@DIR,$R1,$G1,$B1,$R2,$G2,$B2);",
+      "parts": [
+        { "t": "label", "text": "🌈 set gradient on" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "button1" },
+        { "t": "label", "text": "direction" },
+        { "t": "arg", "kind": "dropdown", "name": "DIR", "options": [["top → down","to bottom"],["left → right","to right"],["left top → right bottom","to bottom right"],["right top → left bottom","to bottom left"]] },
+        { "t": "label", "text": "from R" },
+        { "t": "arg", "kind": "value", "name": "R1", "check": "Number" },
+        { "t": "label", "text": "G" },
+        { "t": "arg", "kind": "value", "name": "G1", "check": "Number" },
+        { "t": "label", "text": "B" },
+        { "t": "arg", "kind": "value", "name": "B1", "check": "Number" },
+        { "t": "label", "text": "to R" },
+        { "t": "arg", "kind": "value", "name": "R2", "check": "Number" },
+        { "t": "label", "text": "G" },
+        { "t": "arg", "kind": "value", "name": "G2", "check": "Number" },
+        { "t": "label", "text": "B" },
+        { "t": "arg", "kind": "value", "name": "B2", "check": "Number" }
+      ]
+    },
+    {
+      "type": "gradient_hex",
+      "kind": "command",
+      "message": "🌈 set gradient on %1 direction %2 from hex %3 to hex %4",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "button1" },
+        { "kind": "dropdown", "name": "DIR", "options": [["top → down","to bottom"],["left → right","to right"],["left top → right bottom","to bottom right"],["right top → left bottom","to bottom left"]] },
+        { "kind": "value", "name": "HEX1", "check": "String" },
+        { "kind": "value", "name": "HEX2", "check": "String" }
+      ],
+      "code": "W.ext.gradient.hex(@ID,@DIR,$HEX1,$HEX2);",
+      "parts": [
+        { "t": "label", "text": "🌈 set gradient on" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "button1" },
+        { "t": "label", "text": "direction" },
+        { "t": "arg", "kind": "dropdown", "name": "DIR", "options": [["top → down","to bottom"],["left → right","to right"],["left top → right bottom","to bottom right"],["right top → left bottom","to bottom left"]] },
+        { "t": "label", "text": "from hex" },
+        { "t": "arg", "kind": "value", "name": "HEX1", "check": "String" },
+        { "t": "label", "text": "to hex" },
+        { "t": "arg", "kind": "value", "name": "HEX2", "check": "String" }
+      ]
+    },
+    {
+      "type": "gradient_clear",
+      "kind": "command",
+      "message": "🌈 clear gradient on %1 (restore property color)",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "button1" }
+      ],
+      "code": "W.ext.gradient.clear(@ID);",
+      "parts": [
+        { "t": "label", "text": "🌈 clear gradient on" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "button1" },
+        { "t": "label", "text": "(restore property color)" }
+      ]
+    },
+    {
+      "type": "gradient_swatch",
+      "kind": "command",
+      "message": "🎨 quick gradient on %1 direction %2 from %3 to %4",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "button1" },
+        { "kind": "dropdown", "name": "DIR", "options": [["top → down","to bottom"],["left → right","to right"],["left top → right bottom","to bottom right"],["right top → left bottom","to bottom left"]] },
+        { "kind": "colour", "name": "COLOR1", "text": "#ff0a54" },
+        { "kind": "colour", "name": "COLOR2", "text": "#4cc9f0" }
+      ],
+      "code": "W.ext.gradient.set(@ID,@DIR,@COLOR1,@COLOR2);",
+      "parts": [
+        { "t": "label", "text": "🎨 quick gradient on" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "button1" },
+        { "t": "label", "text": "direction" },
+        { "t": "arg", "kind": "dropdown", "name": "DIR", "options": [["top → down","to bottom"],["left → right","to right"],["left top → right bottom","to bottom right"],["right top → left bottom","to bottom left"]] },
+        { "t": "label", "text": "from" },
+        { "t": "arg", "kind": "colour", "name": "COLOR1", "text": "#ff0a54" },
+        { "t": "label", "text": "to" },
+        { "t": "arg", "kind": "colour", "name": "COLOR2", "text": "#4cc9f0" }
+      ]
+    },
+    {
+      "type": "gradient_angle",
+      "kind": "command",
+      "message": "🌈 set gradient on %1 angle %2 ° from %3 to %4",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "screen1" },
+        { "kind": "value", "name": "DEG", "check": "Number" },
+        { "kind": "value", "name": "FROM", "check": "String" },
+        { "kind": "value", "name": "TO", "check": "String" }
+      ],
+      "code": "W.ext.gradient.angle(@ID,$DEG,$FROM,$TO);",
+      "parts": [
+        { "t": "label", "text": "🌈 set gradient on" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "screen1" },
+        { "t": "label", "text": "angle" },
+        { "t": "arg", "kind": "value", "name": "DEG", "check": "Number" },
+        { "t": "label", "text": "° from" },
+        { "t": "arg", "kind": "value", "name": "FROM", "check": "String" },
+        { "t": "label", "text": "to" },
+        { "t": "arg", "kind": "value", "name": "TO", "check": "String" }
+      ]
+    },
+    {
+      "type": "gradient_three",
+      "kind": "command",
+      "message": "🌈 set 3-color gradient on %1 direction %2 colors %3 %4 %5",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "screen1" },
+        { "kind": "dropdown", "name": "DIR", "options": [["top → down","to bottom"],["left → right","to right"],["left top → right bottom","to bottom right"],["right top → left bottom","to bottom left"]] },
+        { "kind": "value", "name": "C1", "check": "String" },
+        { "kind": "value", "name": "C2", "check": "String" },
+        { "kind": "value", "name": "C3", "check": "String" }
+      ],
+      "code": "W.ext.gradient.three(@ID,@DIR,$C1,$C2,$C3);",
+      "parts": [
+        { "t": "label", "text": "🌈 set 3-color gradient on" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "screen1" },
+        { "t": "label", "text": "direction" },
+        { "t": "arg", "kind": "dropdown", "name": "DIR", "options": [["top → down","to bottom"],["left → right","to right"],["left top → right bottom","to bottom right"],["right top → left bottom","to bottom left"]] },
+        { "t": "label", "text": "colors" },
+        { "t": "arg", "kind": "value", "name": "C1", "check": "String" },
+        { "t": "arg", "kind": "value", "name": "C2", "check": "String" },
+        { "t": "arg", "kind": "value", "name": "C3", "check": "String" }
+      ]
+    },
+    {
+      "type": "gradient_preset",
+      "kind": "command",
+      "message": "🌈 set gradient on %1 preset %2 direction %3",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "screen1" },
+        { "kind": "dropdown", "name": "PRESET", "options": [["sunset","sunset"],["ocean","ocean"],["aurora","aurora"],["ember","ember"],["grape","grape"],["mint","mint"],["gold","gold"],["midnight","midnight"],["forest","forest"],["rose","rose"],["steel","steel"],["cyber","cyber"]] },
+        { "kind": "dropdown", "name": "DIR", "options": [["top → down","to bottom"],["left → right","to right"],["left top → right bottom","to bottom right"],["right top → left bottom","to bottom left"]] }
+      ],
+      "code": "W.ext.gradient.preset(@ID,@PRESET,@DIR);",
+      "parts": [
+        { "t": "label", "text": "🌈 set gradient on" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "screen1" },
+        { "t": "label", "text": "preset" },
+        { "t": "arg", "kind": "dropdown", "name": "PRESET", "options": [["sunset","sunset"],["ocean","ocean"],["aurora","aurora"],["ember","ember"],["grape","grape"],["mint","mint"],["gold","gold"],["midnight","midnight"],["forest","forest"],["rose","rose"],["steel","steel"],["cyber","cyber"]] },
+        { "t": "label", "text": "direction" },
+        { "t": "arg", "kind": "dropdown", "name": "DIR", "options": [["top → down","to bottom"],["left → right","to right"],["left top → right bottom","to bottom right"],["right top → left bottom","to bottom left"]] }
+      ]
+    },
+    {
+      "type": "gradient_radial",
+      "kind": "command",
+      "message": "⭕ set radial gradient on %1 shape %2 from %3 to %4",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "button1" },
+        { "kind": "dropdown", "name": "SHAPE", "options": [["circle","circle"],["ellipse","ellipse"]] },
+        { "kind": "value", "name": "FROM", "check": "String" },
+        { "kind": "value", "name": "TO", "check": "String" }
+      ],
+      "code": "W.ext.gradient.radial(@ID,@SHAPE,$FROM,$TO);",
+      "parts": [
+        { "t": "label", "text": "⭕ set radial gradient on" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "button1" },
+        { "t": "label", "text": "shape" },
+        { "t": "arg", "kind": "dropdown", "name": "SHAPE", "options": [["circle","circle"],["ellipse","ellipse"]] },
+        { "t": "label", "text": "from" },
+        { "t": "arg", "kind": "value", "name": "FROM", "check": "String" },
+        { "t": "label", "text": "to" },
+        { "t": "arg", "kind": "value", "name": "TO", "check": "String" }
+      ]
+    },
+    {
+      "type": "gradient_conic",
+      "kind": "command",
+      "message": "🌀 set conic gradient on %1 from angle %2 ° colors %3 %4",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "button1" },
+        { "kind": "value", "name": "DEG", "check": "Number" },
+        { "kind": "value", "name": "FROM", "check": "String" },
+        { "kind": "value", "name": "TO", "check": "String" }
+      ],
+      "code": "W.ext.gradient.conic(@ID,$DEG,$FROM,$TO);",
+      "parts": [
+        { "t": "label", "text": "🌀 set conic gradient on" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "button1" },
+        { "t": "label", "text": "from angle" },
+        { "t": "arg", "kind": "value", "name": "DEG", "check": "Number" },
+        { "t": "label", "text": "° colors" },
+        { "t": "arg", "kind": "value", "name": "FROM", "check": "String" },
+        { "t": "arg", "kind": "value", "name": "TO", "check": "String" }
+      ]
+    },
+    {
+      "type": "gradient_animate",
+      "kind": "command",
+      "message": "✨ animate gradient on %1 speed %2 (0 = stop)",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "screen1" },
+        { "kind": "value", "name": "SPEED", "check": "Number" }
+      ],
+      "code": "W.ext.gradient.animate(@ID,$SPEED);",
+      "parts": [
+        { "t": "label", "text": "✨ animate gradient on" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "screen1" },
+        { "t": "label", "text": "speed" },
+        { "t": "arg", "kind": "value", "name": "SPEED", "check": "Number" },
+        { "t": "label", "text": "(0 = stop)" }
+      ]
+    },
+    {
+      "type": "gradient_stop",
+      "kind": "command",
+      "message": "⏹ stop gradient animation on %1",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "screen1" }
+      ],
+      "code": "W.ext.gradient.stop(@ID);",
+      "parts": [
+        { "t": "label", "text": "⏹ stop gradient animation on" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "screen1" }
+      ]
+    },
+    {
+      "type": "gradient_text",
+      "kind": "command",
+      "message": "🔤 gradient text on %1 direction %2 from %3 to %4",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "label1" },
+        { "kind": "dropdown", "name": "DIR", "options": [["top → down","to bottom"],["left → right","to right"],["left top → right bottom","to bottom right"],["right top → left bottom","to bottom left"]] },
+        { "kind": "value", "name": "FROM", "check": "String" },
+        { "kind": "value", "name": "TO", "check": "String" }
+      ],
+      "code": "W.ext.gradient.text(@ID,@DIR,$FROM,$TO);",
+      "parts": [
+        { "t": "label", "text": "🔤 gradient text on" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "label1" },
+        { "t": "label", "text": "direction" },
+        { "t": "arg", "kind": "dropdown", "name": "DIR", "options": [["top → down","to bottom"],["left → right","to right"],["left top → right bottom","to bottom right"],["right top → left bottom","to bottom left"]] },
+        { "t": "label", "text": "from" },
+        { "t": "arg", "kind": "value", "name": "FROM", "check": "String" },
+        { "t": "label", "text": "to" },
+        { "t": "arg", "kind": "value", "name": "TO", "check": "String" }
+      ]
+    },
+    {
+      "type": "gradient_clear_all",
+      "kind": "command",
+      "message": "🧹 clear all gradients",
+      "args": [],
+      "code": "W.ext.gradient.clearAll();",
+      "parts": [ { "t": "label", "text": "🧹 clear all gradients" } ]
+    },
+    {
+      "type": "gradient_css",
+      "kind": "value",
+      "output": "String",
+      "message": "🌈 gradient CSS of %1",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "button1" }
+      ],
+      "code": "=W.ext.gradient.css(@ID)",
+      "parts": [
+        { "t": "label", "text": "🌈 gradient CSS of" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "button1" }
+      ]
+    },
+    {
+      "type": "gradient_is_on",
+      "kind": "value",
+      "output": "Boolean",
+      "message": "🌈 %1 has a gradient",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "button1" }
+      ],
+      "code": "=W.ext.gradient.isOn(@ID)",
+      "parts": [
+        { "t": "arg", "kind": "text", "name": "ID", "text": "button1" },
+        { "t": "label", "text": "has a gradient" }
+      ]
+    },
+    {
+      "type": "gradient_count",
+      "kind": "value",
+      "output": "Number",
+      "message": "🌈 number of gradient components",
+      "args": [],
+      "code": "=W.ext.gradient.count()",
+      "parts": [ { "t": "label", "text": "🌈 number of gradient components" } ]
+    },
+    {
+      "type": "gradient_ids",
+      "kind": "value",
+      "output": "String",
+      "message": "📋 available component ids",
+      "args": [],
+      "code": "=W.ext.gradient.ids()",
+      "parts": [ { "t": "label", "text": "📋 available component ids" } ]
+    },
+    {
+      "type": "gradient_exists",
+      "kind": "value",
+      "output": "Boolean",
+      "message": "🔎 component %1 exists",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "button1" }
+      ],
+      "code": "=W.ext.gradient.exists(@ID)",
+      "parts": [
+        { "t": "label", "text": "🔎 component" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "button1" },
+        { "t": "label", "text": "exists" }
+      ]
+    },
+    {
+      "type": "gradient_last_error",
+      "kind": "value",
+      "output": "String",
+      "message": "⚠ last gradient error text",
+      "args": [],
+      "code": "=W.ext.gradient.lastErrorText()",
+      "parts": [ { "t": "label", "text": "⚠ last gradient error text" } ]
+    }
+  ]
+}

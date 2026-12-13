@@ -1,0 +1,129 @@
+{
+  "format": "wai-extension",
+  "name": "extra screen functions",
+  "version": "1.0.0",
+  "description": "App-level display controls that work across every WAI screen and on PC, tablet and phone. Fullscreen uses the native API (all vendor prefixes) on the document root and scales the app to fit the display; where the API is unavailable (iPhone Safari) it falls back to a scaled fill-the-viewport mode, reported as mode 'fill'. 'screen is fullscreen' is true in both modes; Esc or 'set screen to normal' restores the exact original layout. Wake Lock keeps the display awake, automatically re-acquires when the tab becomes visible again, and degrades to a clear 'not supported' state (requires a secure context: https, localhost or file). Includes toggle, change hats, support reporters, mode reporter and last-error text. Offline, no libraries.",
+  "hue": 30,
+  "ns": "screenx",
+  "scripts": [],
+  "setupCode": "",
+  "runtimeCode": "/* WAI Extra Screen Functions v1 — app-level fullscreen + screen wake lock.\n   Works across every WAI screen and on PC / tablet / phone.\n   Fullscreen: native API (all vendor prefixes) on the document root, with the\n   app scaled to fit the display; where the API is unavailable (iPhone Safari)\n   it falls back to a scaled fill-the-viewport mode ('fill'). Wake Lock keeps\n   the display awake and auto re-acquires when the tab returns. Offline,\n   defensive, no libraries. */\nwindow.W = window.W || {};\nW.ext = W.ext || {};\nW.ext.screenx = W.ext.screenx || {};\n(function(){\n'use strict';\nvar T = W.ext.screenx;\nif(T.__installed) return;\nT.__installed = true;\nvar D = document, root = D.documentElement;\nT.lastError = '';\nfunction err(e){ T.lastError = String(e && e.message || e); }\nfunction toast(m){ try{ if(window.W && W.toast) W.toast(m,3); }catch(e){} }\nfunction appEl(){ return D.getElementById('app'); }\nfunction api(){\n  if(root.requestFullscreen) return { req:'requestFullscreen', exit:'exitFullscreen', ev:'fullscreenchange' };\n  if(root.webkitRequestFullscreen) return { req:'webkitRequestFullscreen', exit:'webkitExitFullscreen', ev:'webkitfullscreenchange' };\n  if(root.mozRequestFullScreen) return { req:'mozRequestFullScreen', exit:'mozCancelFullScreen', ev:'mozfullscreenchange' };\n  if(root.msRequestFullscreen) return { req:'msRequestFullscreen', exit:'msExitFullscreen', ev:'MSFullscreenChange' };\n  return null;\n}\nfunction nativeEl(){\n  return D.fullscreenElement || D.webkitFullscreenElement || D.mozFullScreenElement || D.msFullscreenElement || null;\n}\nvar mode = '', saved = null, fsH = [], wlH = [];\nvar sentinel = null, wlWant = false;\nfunction isFs(){ return !!nativeEl() || mode === 'pseudo'; }\nfunction wlSupported(){ try{ return !!(navigator.wakeLock && navigator.wakeLock.request); }catch(e){ return false; } }\nfunction wlOn(){ return !!sentinel; }\nfunction fireFs(){ var v = isFs(); for(var i=0;i<fsH.length;i++){ try{ fsH[i](v); }catch(e){ console.error(e); } } }\nfunction fireWl(){ var v = wlOn(); for(var i=0;i<wlH.length;i++){ try{ wlH[i](v); }catch(e){ console.error(e); } } }\nfunction saveOnce(){\n  if(saved) return;\n  var a = appEl();\n  saved = { css:a?a.style.cssText:'', bO:D.body.style.overflow, bB:D.body.style.background,\n    w:a?(a.offsetWidth||390):390, h:a?(a.offsetHeight||780):780 };\n}\nfunction layout(){\n  if(!mode) return;\n  var a = appEl(); if(!a) return;\n  var vw = window.innerWidth || root.clientWidth || 1, vh = window.innerHeight || root.clientHeight || 1;\n  var w = saved ? saved.w : (a.offsetWidth||390), h = saved ? saved.h : (a.offsetHeight||780);\n  var s = Math.min(vw/w, vh/h);\n  if(!isFinite(s) || s <= 0) s = 1;\n  a.style.position = 'fixed';\n  a.style.left = Math.round((vw - w*s)/2)+'px';\n  a.style.top = Math.round((vh - h*s)/2)+'px';\n  a.style.width = w+'px'; a.style.height = h+'px';\n  a.style.margin = '0'; a.style.transform = 'scale('+s+')';\n  a.style.transformOrigin = 'top left';\n  a.style.zIndex = '2147483000'; a.style.boxShadow = 'none';\n  D.body.style.overflow = 'hidden'; D.body.style.background = '#000';\n}\nfunction restore(){\n  var a = appEl();\n  if(saved){\n    if(a) a.style.cssText = saved.css;\n    D.body.style.overflow = saved.bO; D.body.style.background = saved.bB;\n    saved = null;\n  }\n}\nfunction setMode(m){\n  if(m === mode){ if(m) layout(); return; }\n  var was = isFs();\n  mode = m;\n  if(m){ saveOnce(); layout(); } else restore();\n  if(was !== isFs()) fireFs();\n}\nfunction onFsEvt(){\n  if(nativeEl()) setMode('native');\n  else if(mode === 'native') setMode('');\n}\nvar evs = ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'];\nfor(var i=0;i<evs.length;i++){ try{ D.addEventListener(evs[i], onFsEvt); }catch(e){} }\ntry{ D.addEventListener('fullscreenerror', function(){ T.lastError = 'Fullscreen request was refused'; if(!nativeEl()) setMode('pseudo'); }); }catch(e){}\nfunction onResize(){ if(mode) layout(); }\ntry{ window.addEventListener('resize', onResize); }catch(e){}\ntry{ window.addEventListener('orientationchange', onResize); }catch(e){}\ntry{ if(screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', onResize); }catch(e){}\ntry{ D.addEventListener('keydown', function(e){ if(e.key === 'Escape' && mode === 'pseudo' && !nativeEl()) T.normal(); }, true); }catch(e){}\nT.fullscreen = function(){\n  if(nativeEl()){ setMode('native'); return Promise.resolve(true); }\n  var a = api();\n  if(!a){ setMode('pseudo'); return Promise.resolve(isFs()); }\n  var p = null;\n  try{ p = root[a.req]({ navigationUI:'hide' }); }catch(e){ err(e); }\n  return Promise.resolve(p).then(function(){\n    setMode(nativeEl() ? 'native' : 'pseudo');\n    setTimeout(function(){ if(mode === 'pseudo' && nativeEl()) setMode('native'); }, 250);\n    return isFs();\n  }, function(e){\n    err(e);\n    setMode('pseudo');\n    return isFs();\n  });\n};\nT.normal = function(){\n  var a = api(), p = null;\n  if(nativeEl() && a){ try{ p = D[a.exit](); }catch(e){ err(e); } }\n  setMode('');\n  return Promise.resolve(p).then(function(){ return true; }, function(){ return true; });\n};\nT.toggle = function(){ return isFs() ? T.normal() : T.fullscreen(); };\nT.isFullscreen = isFs;\nT.fullscreenSupported = function(){ return !!api(); };\nT.fullscreenMode = function(){ return nativeEl() ? 'native' : (mode === 'pseudo' ? 'fill' : 'off'); };\nT.onFullscreenChange = function(fn){ if(typeof fn === 'function') fsH.push(fn); };\nT.wakeLockOn = function(){\n  wlWant = true;\n  if(!wlSupported()){ T.lastError = 'Wake Lock API is not supported here'; toast('Wake lock not supported on this browser'); return Promise.resolve(false); }\n  if(sentinel) return Promise.resolve(true);\n  var p = null;\n  try{ p = navigator.wakeLock.request('screen'); }catch(e){ err(e); return Promise.resolve(false); }\n  return Promise.resolve(p).then(function(s){\n    sentinel = s;\n    try{ s.addEventListener('release', function(){ if(sentinel === s){ sentinel = null; fireWl(); } }); }catch(e){}\n    fireWl();\n    return true;\n  }, function(e){ err(e); toast('Wake lock: '+T.lastError); return false; });\n};\nT.wakeLockOff = function(){\n  wlWant = false;\n  var s = sentinel; sentinel = null;\n  if(s){ try{ var p = s.release(); if(p && p.catch) p.catch(function(){}); }catch(e){} }\n  fireWl();\n  return Promise.resolve(true);\n};\nT.isWakeLockOn = wlOn;\nT.wakeLockSupported = wlSupported;\nT.onWakeLockChange = function(fn){ if(typeof fn === 'function') wlH.push(fn); };\ntry{ D.addEventListener('visibilitychange', function(){\n  if(D.visibilityState === 'visible' && wlWant && !sentinel) T.wakeLockOn();\n}); }catch(e){}\nT.lastErrorText = function(){ return T.lastError; };\n})();\n",
+  "blocks": [
+    {
+      "type": "screenx_fullscreen",
+      "kind": "command",
+      "message": "⛶ set screen to fullscreen",
+      "args": [],
+      "code": "await W.ext.screenx.fullscreen();",
+      "parts": [ { "t": "label", "text": "⛶ set screen to fullscreen" } ]
+    },
+    {
+      "type": "screenx_normal",
+      "kind": "command",
+      "message": "🗗 set screen to normal",
+      "args": [],
+      "code": "await W.ext.screenx.normal();",
+      "parts": [ { "t": "label", "text": "🗗 set screen to normal" } ]
+    },
+    {
+      "type": "screenx_toggle",
+      "kind": "command",
+      "message": "⛶ toggle fullscreen",
+      "args": [],
+      "code": "await W.ext.screenx.toggle();",
+      "parts": [ { "t": "label", "text": "⛶ toggle fullscreen" } ]
+    },
+    {
+      "type": "screenx_is_fullscreen",
+      "kind": "value",
+      "output": "Boolean",
+      "message": "⛶ screen is fullscreen",
+      "args": [],
+      "code": "=W.ext.screenx.isFullscreen()",
+      "parts": [ { "t": "label", "text": "⛶ screen is fullscreen" } ]
+    },
+    {
+      "type": "screenx_fs_supported",
+      "kind": "value",
+      "output": "Boolean",
+      "message": "⛶ native fullscreen is supported",
+      "args": [],
+      "code": "=W.ext.screenx.fullscreenSupported()",
+      "parts": [ { "t": "label", "text": "⛶ native fullscreen is supported" } ]
+    },
+    {
+      "type": "screenx_fs_mode",
+      "kind": "value",
+      "output": "String",
+      "message": "⛶ fullscreen mode (native / fill / off)",
+      "args": [],
+      "code": "=W.ext.screenx.fullscreenMode()",
+      "parts": [ { "t": "label", "text": "⛶ fullscreen mode (native / fill / off)" } ]
+    },
+    {
+      "type": "screenx_on_fs_change",
+      "kind": "hat",
+      "message": "⛶ when fullscreen changes do %1",
+      "args": [ { "kind": "statement", "name": "DO" } ],
+      "code": "W.ext.screenx.onFullscreenChange(async function(on){\n%DO});",
+      "parts": [
+        { "t": "label", "text": "⛶ when fullscreen changes do" },
+        { "t": "arg", "kind": "statement", "name": "DO" }
+      ]
+    },
+    {
+      "type": "screenx_wakelock_on",
+      "kind": "command",
+      "message": "☀ set wake lock on (keep screen awake)",
+      "args": [],
+      "code": "await W.ext.screenx.wakeLockOn();",
+      "parts": [ { "t": "label", "text": "☀ set wake lock on (keep screen awake)" } ]
+    },
+    {
+      "type": "screenx_wakelock_off",
+      "kind": "command",
+      "message": "🌙 set wake lock off",
+      "args": [],
+      "code": "await W.ext.screenx.wakeLockOff();",
+      "parts": [ { "t": "label", "text": "🌙 set wake lock off" } ]
+    },
+    {
+      "type": "screenx_is_wakelock",
+      "kind": "value",
+      "output": "Boolean",
+      "message": "☀ wake lock is on",
+      "args": [],
+      "code": "=W.ext.screenx.isWakeLockOn()",
+      "parts": [ { "t": "label", "text": "☀ wake lock is on" } ]
+    },
+    {
+      "type": "screenx_wl_supported",
+      "kind": "value",
+      "output": "Boolean",
+      "message": "☀ wake lock is supported",
+      "args": [],
+      "code": "=W.ext.screenx.wakeLockSupported()",
+      "parts": [ { "t": "label", "text": "☀ wake lock is supported" } ]
+    },
+    {
+      "type": "screenx_on_wl_change",
+      "kind": "hat",
+      "message": "☀ when wake lock changes do %1",
+      "args": [ { "kind": "statement", "name": "DO" } ],
+      "code": "W.ext.screenx.onWakeLockChange(async function(on){\n%DO});",
+      "parts": [
+        { "t": "label", "text": "☀ when wake lock changes do" },
+        { "t": "arg", "kind": "statement", "name": "DO" }
+      ]
+    },
+    {
+      "type": "screenx_last_error",
+      "kind": "value",
+      "output": "String",
+      "message": "⚠ last screen error text",
+      "args": [],
+      "code": "=W.ext.screenx.lastErrorText()",
+      "parts": [ { "t": "label", "text": "⚠ last screen error text" } ]
+    }
+  ]
+}

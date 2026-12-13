@@ -1,0 +1,399 @@
+{
+  "format": "wai-extension",
+  "name": "open street map",
+  "version": "1.0.0",
+  "description": "Build maps inside your app screen with free OpenStreetMap / Esri tiles — no login, no API key. The map is an overlay confined to the design screen (never exceeds it) and works on phone, tablet and PC with pinch-zoom and drag. Esri tile styles: street, satellite, topo, terrain, nat geo, dark, light, plus standard OSM. Named markers with popups (add / remove / move / read lat-lng), transparent named circles in meters, lines that follow their two markers live, zoom in / out / fit-all-markers, GPS centering with a pulsing accuracy dot, map-click and marker-click hats, last-clicked lat/lng reporters, close button hat, marker count / exists / distance helpers. Markers, circles and lines persist across close/open. Internet is required for tiles and the Leaflet 1.9.4 CDN library; if it is unavailable the blocks fail gracefully with a toast and last-error text.",
+  "hue": 100,
+  "ns": "osmap",
+  "scripts": ["https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"],
+  "setupCode": "",
+  "runtimeCode": "/* WAI Open Street Map v1 — Esri / OSM tile maps inside the app screen.\n   Leaflet 1.9.4 from CDN (no API key) + free Esri World_* and OpenStreetMap\n   tiles. The map is an overlay confined to #app, so it never exceeds the\n   design screen. Named markers, circles and marker-to-marker lines persist\n   across close/open; lines follow their markers live. Internet required. */\nwindow.W = window.W || {};\nW.ext = W.ext || {};\nW.ext.osmap = W.ext.osmap || {};\n(function(){\n'use strict';\nvar T = W.ext.osmap;\nif(T.__installed) return;\nT.__installed = true;\nvar D = document;\nT.lastError = '';\nfunction num(v,d){ if(v===''||v==null) return d; var n = Number(v); return isNaN(n) ? d : n; }\nfunction cl(v,a,b){ return Math.max(a, Math.min(b, v)); }\nfunction own(o,k){ return Object.prototype.hasOwnProperty.call(o,k); }\nfunction key(v){ return String(v==null?'':v).trim().toLowerCase(); }\nfunction esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }\nfunction err(e){ T.lastError = String(e && e.message || e); }\nfunction toast(m){ try{ if(window.W && W.toast) W.toast(m,3); }catch(e){} }\nfunction lat(v){ return cl(num(v,0),-85.0511,85.0511); }\nfunction lng(v){ return cl(num(v,0),-180,180); }\nvar CDN = 'https://unpkg.com/leaflet@1.9.4/dist/';\nvar PROVIDERS = {\n  street:{ url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', max:19, attr:'Tiles © Esri — Esri, DeLorme, NAVTEQ' },\n  satellite:{ url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', max:19, attr:'Tiles © Esri — Esri, Maxar, Earthstar Geographics' },\n  topo:{ url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', max:19, attr:'Tiles © Esri — Esri, HERE, Garmin, USGS' },\n  terrain:{ url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}', max:13, attr:'Tiles © Esri — Esri, USGS' },\n  natgeo:{ url:'https://server.arcgisonline.com/ArcGIS/rest/services/NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}', max:16, attr:'Tiles © Esri — National Geographic, Esri' },\n  dark:{ url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', max:16, attr:'Tiles © Esri — Esri, HERE, Garmin' },\n  light:{ url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', max:16, attr:'Tiles © Esri — Esri, HERE, Garmin' },\n  osm:{ url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png', max:19, attr:'© OpenStreetMap contributors' }\n};\nvar PIN_COLORS = ['#f26860','#4da3ff','#63d68d','#f2b45d','#e070ac','#17a8a4','#9d86f5','#e08a1e'];\nvar pinSeq = 0;\nvar wrap = null, mapEl = null, veil = null, map = null, base = null;\nvar tileKey = 'street', baseKey = '', opened = false;\nvar markers = {}, circles = {}, lines = {};\nvar gpsDot = null, gpsRing = null, gpsLat = 0, gpsLng = 0;\nvar clickLat = 0, clickLng = 0, lastMarker = '';\nvar mapClickH = [], markerClickH = {}, closeH = [];\nfunction injectCss(){\n  if(D.getElementById('osmap-css')) return;\n  var link = D.createElement('link');\n  link.id = 'osmap-css'; link.rel = 'stylesheet'; link.href = CDN + 'leaflet.css';\n  D.head.appendChild(link);\n  var st = D.createElement('style'); st.id = 'osmap-theme';\n  st.textContent = [\n'.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0}',\n'.leaflet-container{overflow:hidden;-webkit-tap-highlight-color:transparent;background:#0e3a5d}',\n'.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow{user-select:none;-webkit-user-drag:none}',\n'.leaflet-tile{filter:inherit;visibility:hidden}',\n'.leaflet-tile-loaded{visibility:inherit}',\n'.leaflet-zoom-animated{transform-origin:0 0}',\n'.leaflet-zoom-anim .leaflet-zoom-animated{transition:transform .25s cubic-bezier(0,0,.25,1)}',\n'.leaflet-zoom-anim .leaflet-tile,.leaflet-pan-anim .leaflet-tile{transition:none}',\n'.leaflet-fade-anim .leaflet-popup{opacity:0;transition:opacity .2s linear}',\n'.leaflet-fade-anim .leaflet-map-pane .leaflet-popup{opacity:1}',\n'.leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}.leaflet-shadow-pane{z-index:500}.leaflet-marker-pane{z-index:600}.leaflet-tooltip-pane{z-index:650}.leaflet-popup-pane{z-index:700}',\n'.leaflet-map-pane canvas{z-index:100}.leaflet-map-pane svg{z-index:200}',\n'.leaflet-container img.leaflet-tile{mix-blend-mode:normal}',\n'.leaflet-container .leaflet-overlay-pane svg,.leaflet-container .leaflet-marker-pane img,.leaflet-container .leaflet-shadow-pane img,.leaflet-container .leaflet-tile-pane img,.leaflet-container img.leaflet-image-layer,.leaflet-container .leaflet-tile{max-width:none!important;max-height:none!important;width:auto;padding:0}',\n'.leaflet-container.leaflet-touch-zoom{touch-action:pan-x pan-y}',\n'.leaflet-container.leaflet-touch-drag{touch-action:none;touch-action:pinch-zoom}',\n'.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom{touch-action:none}',\n'.leaflet-control{position:relative;z-index:800;pointer-events:auto;float:left;clear:both}',\n'.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}',\n'.leaflet-top{top:0}.leaflet-right{right:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}',\n'.leaflet-right .leaflet-control{float:right;margin-right:10px}',\n'.leaflet-top .leaflet-control{margin-top:10px}',\n'.leaflet-bottom .leaflet-control{margin-bottom:10px}',\n'.leaflet-left .leaflet-control{margin-left:10px}',\n'.leaflet-bar a{display:block;text-align:center;text-decoration:none}',\n'.leaflet-popup{position:absolute;text-align:center;margin-bottom:20px}',\n'.leaflet-popup-content-wrapper{padding:1px;text-align:left}',\n'.leaflet-popup-tip-container{width:40px;height:20px;position:absolute;left:50%;margin-top:-1px;margin-left:-20px;overflow:hidden;pointer-events:none}',\n'.leaflet-popup-tip{width:17px;height:17px;padding:1px;margin:-10px auto 0;pointer-events:auto;transform:rotate(45deg);background:#fff}',\n'.leaflet-popup-close-button,.leaflet-container a.leaflet-popup-close-button{position:absolute;top:0;right:0;width:24px;height:24px;font:16px/24px Tahoma,Verdana,sans-serif;color:#757575;text-decoration:none;background:transparent;border:none;text-align:center}',\n'.leaflet-control-attribution{margin:0!important;padding:0 5px}',\n'.leaflet-control-scale-line{border:2px solid #777;border-top:none;line-height:1.1;padding:2px 5px 1px;font-size:10px;white-space:nowrap;overflow:hidden}',\n'#osmap-wrap{font:12px/1.45 system-ui,sans-serif}',\n'.osmap-x{position:absolute;top:10px;right:10px;z-index:1200;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(14,58,93,.88);color:#fff;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(4,12,24,.4);transition:transform .15s,background .15s}',\n'.osmap-x:hover{transform:scale(1.08);background:#f26860}',\n'.osmap-veil{position:absolute;inset:0;z-index:1100;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(14,58,93,.55),rgba(23,168,164,.35));color:#eaf3ff;font-weight:600;letter-spacing:.4px;pointer-events:none}',\n'.osmap-spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#63d68d;animation:osmapSpin 1s linear infinite}',\n'@keyframes osmapSpin{to{transform:rotate(360deg)}}',\n'.osmap-divicon{background:none;border:none}',\n'.osmap-pinwrap{position:relative;width:30px;height:42px;animation:osmapDrop .35s cubic-bezier(.2,.9,.3,1.2)}',\n'.osmap-pin{position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 3px 8px rgba(4,12,24,.45)}',\n'.osmap-pin i{position:absolute;left:7px;top:7px;width:8px;height:8px;border-radius:50%;background:#fff}',\n'.osmap-pinwrap b{position:absolute;left:9px;bottom:2px;width:12px;height:4px;border-radius:50%;background:rgba(4,12,24,.3)}',\n'@keyframes osmapDrop{from{transform:translateY(-16px);opacity:0}to{transform:translateY(0);opacity:1}}',\n'.osmap-gps{position:relative;width:22px;height:22px}',\n'.osmap-gps i{position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#4da3ff;border:2px solid #fff;animation:osmapPulse 1.8s ease-out infinite}',\n'@keyframes osmapPulse{0%{box-shadow:0 0 0 0 rgba(77,163,255,.45)}70%{box-shadow:0 0 0 14px rgba(77,163,255,0)}100%{box-shadow:0 0 0 0 rgba(77,163,255,0)}}',\n'.leaflet-bar{border:none!important;box-shadow:0 4px 14px rgba(4,12,24,.35)!important;border-radius:10px!important;overflow:hidden}',\n'.leaflet-bar a{background:rgba(14,58,93,.9)!important;color:#eaf3ff!important;border-bottom:1px solid rgba(255,255,255,.15)!important;width:32px!important;height:32px!important;line-height:32px!important;font-size:17px!important}',\n'.leaflet-bar a:hover{background:#17a8a4!important;color:#fff!important}',\n'.leaflet-control-attribution{background:rgba(246,243,236,.85)!important;color:#334a66!important;font-size:9px!important;border-radius:8px 0 0 0;padding:2px 6px!important}',\n'.leaflet-control-attribution a{color:#14507e!important}',\n'.leaflet-control-scale-line{background:rgba(246,243,236,.8)!important;color:#334a66!important;border-color:#14507e!important;font-size:9px!important}',\n'.leaflet-popup-content-wrapper{border-radius:12px!important;box-shadow:0 10px 30px rgba(4,12,24,.35)!important;border-top:3px solid #17a8a4}',\n'.leaflet-popup-content{margin:12px 16px!important;font:13px/1.5 system-ui,sans-serif;color:#1d2b3d}',\n'.leaflet-popup-content::-webkit-scrollbar{width:8px}',\n'.leaflet-popup-content::-webkit-scrollbar-thumb{background:#17a8a4;border-radius:8px}',\n'.leaflet-popup-content::-webkit-scrollbar-track{background:#eef2f7}'\n  ].join('');\n  D.head.appendChild(st);\n}\nfunction normTile(t){\n  var s = key(t).replace(/[^a-z]/g,'');\n  if(s==='natgeo'||s==='nationalgeographic') return 'natgeo';\n  if(s==='satellite'||s==='sattelite'||s==='imagery') return 'satellite';\n  if(s==='osm'||s==='openstreetmap') return 'osm';\n  if(own(PROVIDERS,s)) return s;\n  return 'street';\n}\nfunction setTiles(t){\n  tileKey = normTile(t);\n  if(!map || tileKey === baseKey) return;\n  var p = PROVIDERS[tileKey];\n  if(base){ try{ map.removeLayer(base); }catch(e){} base = null; }\n  try{\n    base = L.tileLayer(p.url,{ maxZoom:19, maxNativeZoom:p.max, attribution:p.attr, keepBuffer:2 });\n    base.on('loading', function(){ if(veil) veil.style.display = 'flex'; });\n    base.on('load', function(){ if(veil) veil.style.display = 'none'; });\n    base.addTo(map);\n    baseKey = tileKey;\n  }catch(e){ err(e); }\n}\nfunction hookResize(){\n  var f = function(){ if(map && opened){ try{ map.invalidateSize(); }catch(e){} } };\n  try{ window.addEventListener('resize', f); }catch(e){}\n  try{ window.addEventListener('orientationchange', f); }catch(e){}\n  try{ if(window.ResizeObserver){ var ro = new ResizeObserver(f); ro.observe(D.getElementById('app') || D.body); } }catch(e){}\n}\nfunction ensureMap(){\n  if(map) return true;\n  if(!window.L){ T.lastError = 'Map library not loaded — internet required'; toast('Map needs internet (Leaflet + tiles)'); return false; }\n  injectCss();\n  var a = D.getElementById('app') || D.body;\n  wrap = D.createElement('div'); wrap.id = 'osmap-wrap';\n  wrap.style.cssText = 'position:absolute;inset:0;z-index:5000;display:none;';\n  mapEl = D.createElement('div'); mapEl.id = 'osmap-map';\n  mapEl.style.cssText = 'position:absolute;inset:0;';\n  wrap.appendChild(mapEl);\n  var x = D.createElement('button'); x.type = 'button'; x.className = 'osmap-x'; x.title = 'Close map'; x.textContent = '✕';\n  x.addEventListener('click', function(e){ e.stopPropagation(); T.close(); fireClose(); });\n  wrap.appendChild(x);\n  veil = D.createElement('div'); veil.className = 'osmap-veil';\n  veil.innerHTML = '<div class=\"osmap-spin\"></div><span>loading tiles…</span>';\n  wrap.appendChild(veil);\n  a.appendChild(wrap);\n  try{\n    map = L.map(mapEl,{ center:[24,12], zoom:2, minZoom:1, maxZoom:19, zoomControl:true, worldCopyJump:true });\n    map.attributionControl.setPrefix('Leaflet');\n    L.control.scale({ metric:true, imperial:false, position:'bottomleft' }).addTo(map);\n    map.on('click', function(e){ clickLat = e.latlng.lat; clickLng = e.latlng.lng; lastMarker = ''; fireMapClick(); });\n    setTiles(tileKey);\n    hookResize();\n  }catch(e){ err(e); map = null; return false; }\n  return true;\n}\nfunction fireMapClick(){ for(var i=0;i<mapClickH.length;i++){ try{ mapClickH[i](clickLat,clickLng); }catch(e){ console.error(e); } } }\nfunction fireMarker(name){\n  lastMarker = name;\n  var lists = [markerClickH[key(name)], markerClickH['any']];\n  for(var j=0;j<lists.length;j++){ var l = lists[j]; if(!l) continue;\n    for(var i=0;i<l.length;i++){ try{ l[i](name); }catch(e){ console.error(e); } } }\n}\nfunction fireClose(){ for(var i=0;i<closeH.length;i++){ try{ closeH[i](); }catch(e){ console.error(e); } } }\nfunction pinIcon(color){\n  return L.divIcon({ className:'osmap-divicon', iconSize:[30,42], iconAnchor:[15,34], popupAnchor:[0,-32],\n    html:'<div class=\"osmap-pinwrap\"><div class=\"osmap-pin\" style=\"background:'+color+'\"><i></i></div><b></b></div>' });\n}\nfunction updateLines(k){\n  for(var lk in lines){ if(!own(lines,lk)) continue;\n    var r = lines[lk];\n    if(r.a!==k && r.b!==k) continue;\n    var A = markers[r.a], B = markers[r.b];\n    if(A && B){ try{ r.l.setLatLngs([[A.lat,A.lng],[B.lat,B.lng]]); }catch(e){} } }\n}\nfunction normColor(c){\n  var s = String(c==null?'':c).trim();\n  if(!s) return '#4da3ff';\n  if(s.charAt(0)!=='#') s = '#'+s;\n  if(/^#[0-9a-f]{3}$/i.test(s)) return '#'+s.charAt(1)+s.charAt(1)+s.charAt(2)+s.charAt(2)+s.charAt(3)+s.charAt(3);\n  if(/^#[0-9a-f]{6}$/i.test(s)) return s;\n  return '#4da3ff';\n}\nfunction showGps(la,ln,acc){\n  try{\n    if(gpsDot) map.removeLayer(gpsDot);\n    if(gpsRing) map.removeLayer(gpsRing);\n    gpsRing = L.circle([la,ln],{ radius:cl(num(acc,50),5,5000), color:'#4da3ff', weight:1, opacity:0.5, fillColor:'#4da3ff', fillOpacity:0.12, interactive:false }).addTo(map);\n    gpsDot = L.marker([la,ln],{ icon:L.divIcon({ className:'osmap-divicon', iconSize:[22,22], iconAnchor:[11,11], html:'<div class=\"osmap-gps\"><i></i></div>' }), interactive:false }).addTo(map);\n  }catch(e){}\n}\nT.open = function(t){\n  if(t!=null && t!=='') tileKey = normTile(t);\n  if(!ensureMap()) return false;\n  wrap.style.display = 'block'; opened = true;\n  setTiles(tileKey);\n  setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} }, 80);\n  return true;\n};\nT.close = function(){ if(wrap) wrap.style.display = 'none'; opened = false; return true; };\nT.setTiles = function(t){ if(!ensureMap()) return false; setTiles(t); return true; };\nT.center = function(la,ln,z){\n  if(!ensureMap()) return false;\n  var c = map.getCenter();\n  try{ map.setView([cl(num(la,c.lat),-85.0511,85.0511), cl(num(ln,c.lng),-180,180)], cl(Math.round(num(z,map.getZoom())),1,19)); return true; }\n  catch(e){ err(e); return false; }\n};\nT.centerGPS = function(){\n  return new Promise(function(res){\n    if(!navigator.geolocation){ T.lastError = 'Geolocation not supported here'; toast('GPS not supported on this device'); res(false); return; }\n    toast('Locating…');\n    navigator.geolocation.getCurrentPosition(function(p){\n      gpsLat = p.coords.latitude; gpsLng = p.coords.longitude;\n      if(!ensureMap()){ res(false); return; }\n      var z = map.getZoom() < 12 ? 16 : map.getZoom();\n      try{ map.setView([gpsLat,gpsLng], cl(z,1,19)); showGps(gpsLat,gpsLng,p.coords.accuracy); }catch(e){ err(e); }\n      res(true);\n    }, function(e){ T.lastError = 'GPS: '+(e && e.message || e); toast(T.lastError); res(false); },\n    { enableHighAccuracy:true, timeout:12000, maximumAge:30000 });\n  });\n};\nT.addMarker = function(id,la,ln,popup){\n  if(!ensureMap()) return false;\n  var k = key(id) || ('marker'+(Object.keys(markers).length+1));\n  var p = { lat:lat(la), lng:lng(ln) };\n  var rec = markers[k];\n  if(rec){\n    rec.lat = p.lat; rec.lng = p.lng;\n    try{ rec.m.setLatLng([p.lat,p.lng]); if(popup!=null){ rec.popup = String(popup); rec.m.bindPopup(esc(popup)); } }catch(e){ err(e); }\n    updateLines(k); return true;\n  }\n  var color = PIN_COLORS[pinSeq++ % PIN_COLORS.length];\n  try{\n    var m = L.marker([p.lat,p.lng],{ icon:pinIcon(color), riseOnHover:true, keyboard:false });\n    if(popup!=null && String(popup)!=='') m.bindPopup(esc(popup));\n    m.on('click', function(){ clickLat = rec.lat; clickLng = rec.lng; fireMarker(k); });\n    m.addTo(map);\n    rec = markers[k] = { lat:p.lat, lng:p.lng, m:m, popup:String(popup==null?'':popup), color:color };\n    updateLines(k);\n    return true;\n  }catch(e){ err(e); return false; }\n};\nT.removeMarker = function(id){\n  var k = key(id), rec = markers[k];\n  if(!rec) return false;\n  try{ if(map) map.removeLayer(rec.m); }catch(e){}\n  delete markers[k];\n  for(var lk in lines){ if(!own(lines,lk)) continue;\n    var r = lines[lk];\n    if(r.a===k || r.b===k){ try{ if(map) map.removeLayer(r.l); }catch(e){} delete lines[lk]; } }\n  return true;\n};\nT.moveMarker = function(id,la,ln){\n  var k = key(id), rec = markers[k];\n  if(!rec) return false;\n  rec.lat = lat(la); rec.lng = lng(ln);\n  try{ rec.m.setLatLng([rec.lat,rec.lng]); }catch(e){ err(e); }\n  updateLines(k); return true;\n};\nT.markerLat = function(id){ var r = markers[key(id)]; return r ? r.lat : 0; };\nT.markerLng = function(id){ var r = markers[key(id)]; return r ? r.lng : 0; };\nT.markerExists = function(id){ return !!markers[key(id)]; };\nT.markerCount = function(){ var n = 0; for(var k in markers){ if(own(markers,k)) n++; } return n; };\nT.circle = function(id,la,ln,r,color){\n  if(!ensureMap()) return false;\n  var k = key(id) || ('circle'+(Object.keys(circles).length+1));\n  var rad = cl(num(r,100),1,2000000), col = normColor(color);\n  var old = circles[k];\n  if(old){ try{ old.c.setLatLng([lat(la),lng(ln)]); old.c.setRadius(rad); old.c.setStyle({ color:col, fillColor:col }); }catch(e){ err(e); } return true; }\n  try{\n    var c = L.circle([lat(la),lng(ln)],{ radius:rad, color:col, weight:2, opacity:0.85, fillColor:col, fillOpacity:0.15, interactive:false });\n    c.addTo(map); circles[k] = { c:c }; return true;\n  }catch(e){ err(e); return false; }\n};\nT.removeCircle = function(id){\n  var k = key(id), r = circles[k];\n  if(!r) return false;\n  try{ if(map) map.removeLayer(r.c); }catch(e){}\n  delete circles[k]; return true;\n};\nT.line = function(a,b){\n  if(!ensureMap()) return false;\n  var ka = key(a), kb = key(b);\n  var A = markers[ka], B = markers[kb];\n  if(!A || !B){ toast('Line needs both markers ('+(!A?a:b)+' missing)'); return false; }\n  var lk = ka+'|'+kb, old = lines[lk], pts = [[A.lat,A.lng],[B.lat,B.lng]];\n  if(old){ try{ old.l.setLatLngs(pts); }catch(e){} return true; }\n  try{\n    var l = L.polyline(pts,{ color:'#e070ac', weight:3, opacity:0.9, interactive:false });\n    l.addTo(map); lines[lk] = { a:ka, b:kb, l:l }; return true;\n  }catch(e){ err(e); return false; }\n};\nT.distance = function(a,b){\n  var A = markers[key(a)], B = markers[key(b)];\n  if(!A || !B || !window.L) return 0;\n  try{ return Math.round(L.latLng(A.lat,A.lng).distanceTo(L.latLng(B.lat,B.lng))); }catch(e){ return 0; }\n};\nT.zoomIn = function(){ if(!ensureMap()) return false; try{ map.zoomIn(); return true; }catch(e){ return false; } };\nT.zoomOut = function(){ if(!ensureMap()) return false; try{ map.zoomOut(); return true; }catch(e){ return false; } };\nT.fitMarkers = function(){\n  if(!ensureMap()) return false;\n  var pts = []; for(var k in markers){ if(own(markers,k)) pts.push([markers[k].lat,markers[k].lng]); }\n  if(!pts.length){ toast('No markers to fit'); return false; }\n  try{\n    if(pts.length===1) map.setView(pts[0],15);\n    else map.fitBounds(L.latLngBounds(pts).pad(0.25),{ maxZoom:17 });\n    return true;\n  }catch(e){ err(e); return false; }\n};\nT.clear = function(){\n  for(var k in markers){ if(own(markers,k)) T.removeMarker(k); }\n  for(var c in circles){ if(own(circles,c)) T.removeCircle(c); }\n  try{ if(gpsDot) map.removeLayer(gpsDot); if(gpsRing) map.removeLayer(gpsRing); }catch(e){}\n  gpsDot = null; gpsRing = null;\n  return true;\n};\nT.isOpen = function(){ return !!opened; };\nT.zoom = function(){ return map ? map.getZoom() : 0; };\nT.clickLat = function(){ return clickLat; };\nT.clickLng = function(){ return clickLng; };\nT.lastMarkerName = function(){ return lastMarker; };\nT.gpsLat = function(){ return gpsLat; };\nT.gpsLng = function(){ return gpsLng; };\nT.onMapClick = function(fn){ if(typeof fn === 'function') mapClickH.push(fn); };\nT.onMarkerClick = function(id,fn){\n  var k = key(id) || 'any';\n  if(typeof fn !== 'function') return;\n  (markerClickH[k] = markerClickH[k] || []).push(fn);\n};\nT.onClose = function(fn){ if(typeof fn === 'function') closeH.push(fn); };\nT.lastErrorText = function(){ return T.lastError; };\ntry{ D.addEventListener('keydown', function(e){ if(e.key === 'Escape' && opened){ T.close(); fireClose(); } }, true); }catch(e){}\n})();\n",
+  "blocks": [
+    {
+      "type": "osmap_open",
+      "kind": "command",
+      "message": "🗺 open map with %1 tiles",
+      "args": [
+        { "kind": "dropdown", "name": "TILES", "options": [["street","street"],["satellite","satellite"],["topo","topo"],["terrain","terrain"],["nat geo","natgeo"],["dark","dark"],["light","light"],["osm","osm"]] }
+      ],
+      "code": "W.ext.osmap.open(@TILES);",
+      "parts": [
+        { "t": "label", "text": "🗺 open map with" },
+        { "t": "arg", "kind": "dropdown", "name": "TILES", "options": [["street","street"],["satellite","satellite"],["topo","topo"],["terrain","terrain"],["nat geo","natgeo"],["dark","dark"],["light","light"],["osm","osm"]] },
+        { "t": "label", "text": "tiles" }
+      ]
+    },
+    {
+      "type": "osmap_close",
+      "kind": "command",
+      "message": "🗺 close map",
+      "args": [],
+      "code": "W.ext.osmap.close();",
+      "parts": [ { "t": "label", "text": "🗺 close map" } ]
+    },
+    {
+      "type": "osmap_tiles",
+      "kind": "command",
+      "message": "🗺 set map tiles to %1",
+      "args": [
+        { "kind": "dropdown", "name": "TILES", "options": [["street","street"],["satellite","satellite"],["topo","topo"],["terrain","terrain"],["nat geo","natgeo"],["dark","dark"],["light","light"],["osm","osm"]] }
+      ],
+      "code": "W.ext.osmap.setTiles(@TILES);",
+      "parts": [
+        { "t": "label", "text": "🗺 set map tiles to" },
+        { "t": "arg", "kind": "dropdown", "name": "TILES", "options": [["street","street"],["satellite","satellite"],["topo","topo"],["terrain","terrain"],["nat geo","natgeo"],["dark","dark"],["light","light"],["osm","osm"]] }
+      ]
+    },
+    {
+      "type": "osmap_center",
+      "kind": "command",
+      "message": "🗺 center map at lat %1 long %2 zoom %3",
+      "args": [
+        { "kind": "value", "name": "LAT", "check": "Number" },
+        { "kind": "value", "name": "LNG", "check": "Number" },
+        { "kind": "value", "name": "ZOOM", "check": "Number" }
+      ],
+      "code": "W.ext.osmap.center($LAT,$LNG,$ZOOM);",
+      "parts": [
+        { "t": "label", "text": "🗺 center map at lat" },
+        { "t": "arg", "kind": "value", "name": "LAT", "check": "Number" },
+        { "t": "label", "text": "long" },
+        { "t": "arg", "kind": "value", "name": "LNG", "check": "Number" },
+        { "t": "label", "text": "zoom" },
+        { "t": "arg", "kind": "value", "name": "ZOOM", "check": "Number" }
+      ]
+    },
+    {
+      "type": "osmap_center_gps",
+      "kind": "command",
+      "message": "📍 center map at my GPS location",
+      "args": [],
+      "code": "await W.ext.osmap.centerGPS();",
+      "parts": [ { "t": "label", "text": "📍 center map at my GPS location" } ]
+    },
+    {
+      "type": "osmap_add_marker",
+      "kind": "command",
+      "message": "📍 add marker %1 at lat %2 long %3 popup %4",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "marker1" },
+        { "kind": "value", "name": "LAT", "check": "Number" },
+        { "kind": "value", "name": "LNG", "check": "Number" },
+        { "kind": "text", "name": "POPUP", "text": "Hello from WAI!" }
+      ],
+      "code": "W.ext.osmap.addMarker(@ID,$LAT,$LNG,@POPUP);",
+      "parts": [
+        { "t": "label", "text": "📍 add marker" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "marker1" },
+        { "t": "label", "text": "at lat" },
+        { "t": "arg", "kind": "value", "name": "LAT", "check": "Number" },
+        { "t": "label", "text": "long" },
+        { "t": "arg", "kind": "value", "name": "LNG", "check": "Number" },
+        { "t": "label", "text": "popup" },
+        { "t": "arg", "kind": "text", "name": "POPUP", "text": "Hello from WAI!" }
+      ]
+    },
+    {
+      "type": "osmap_remove_marker",
+      "kind": "command",
+      "message": "🗑 remove marker %1",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "marker1" }
+      ],
+      "code": "W.ext.osmap.removeMarker(@ID);",
+      "parts": [
+        { "t": "label", "text": "🗑 remove marker" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "marker1" }
+      ]
+    },
+    {
+      "type": "osmap_move_marker",
+      "kind": "command",
+      "message": "📍 move marker %1 to lat %2 long %3",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "marker1" },
+        { "kind": "value", "name": "LAT", "check": "Number" },
+        { "kind": "value", "name": "LNG", "check": "Number" }
+      ],
+      "code": "W.ext.osmap.moveMarker(@ID,$LAT,$LNG);",
+      "parts": [
+        { "t": "label", "text": "📍 move marker" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "marker1" },
+        { "t": "label", "text": "to lat" },
+        { "t": "arg", "kind": "value", "name": "LAT", "check": "Number" },
+        { "t": "label", "text": "long" },
+        { "t": "arg", "kind": "value", "name": "LNG", "check": "Number" }
+      ]
+    },
+    {
+      "type": "osmap_marker_lat",
+      "kind": "value",
+      "output": "Number",
+      "message": "📍 latitude of marker %1",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "marker1" }
+      ],
+      "code": "=W.ext.osmap.markerLat(@ID)",
+      "parts": [
+        { "t": "label", "text": "📍 latitude of marker" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "marker1" }
+      ]
+    },
+    {
+      "type": "osmap_marker_lng",
+      "kind": "value",
+      "output": "Number",
+      "message": "📍 longitude of marker %1",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "marker1" }
+      ],
+      "code": "=W.ext.osmap.markerLng(@ID)",
+      "parts": [
+        { "t": "label", "text": "📍 longitude of marker" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "marker1" }
+      ]
+    },
+    {
+      "type": "osmap_circle",
+      "kind": "command",
+      "message": "⭕ draw circle %1 at lat %2 long %3 radius %4 m color %5",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "circle1" },
+        { "kind": "value", "name": "LAT", "check": "Number" },
+        { "kind": "value", "name": "LNG", "check": "Number" },
+        { "kind": "value", "name": "R", "check": "Number" },
+        { "kind": "colour", "name": "COLOR", "text": "#4da3ff" }
+      ],
+      "code": "W.ext.osmap.circle(@ID,$LAT,$LNG,$R,@COLOR);",
+      "parts": [
+        { "t": "label", "text": "⭕ draw circle" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "circle1" },
+        { "t": "label", "text": "at lat" },
+        { "t": "arg", "kind": "value", "name": "LAT", "check": "Number" },
+        { "t": "label", "text": "long" },
+        { "t": "arg", "kind": "value", "name": "LNG", "check": "Number" },
+        { "t": "label", "text": "radius" },
+        { "t": "arg", "kind": "value", "name": "R", "check": "Number" },
+        { "t": "label", "text": "m color" },
+        { "t": "arg", "kind": "colour", "name": "COLOR", "text": "#4da3ff" }
+      ]
+    },
+    {
+      "type": "osmap_remove_circle",
+      "kind": "command",
+      "message": "🗑 remove circle %1",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "circle1" }
+      ],
+      "code": "W.ext.osmap.removeCircle(@ID);",
+      "parts": [
+        { "t": "label", "text": "🗑 remove circle" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "circle1" }
+      ]
+    },
+    {
+      "type": "osmap_line",
+      "kind": "command",
+      "message": "📏 draw line from marker %1 to marker %2",
+      "args": [
+        { "kind": "text", "name": "FROM", "text": "marker1" },
+        { "kind": "text", "name": "TO", "text": "marker2" }
+      ],
+      "code": "W.ext.osmap.line(@FROM,@TO);",
+      "parts": [
+        { "t": "label", "text": "📏 draw line from marker" },
+        { "t": "arg", "kind": "text", "name": "FROM", "text": "marker1" },
+        { "t": "label", "text": "to marker" },
+        { "t": "arg", "kind": "text", "name": "TO", "text": "marker2" }
+      ]
+    },
+    {
+      "type": "osmap_distance",
+      "kind": "value",
+      "output": "Number",
+      "message": "📏 distance from marker %1 to marker %2 (m)",
+      "args": [
+        { "kind": "text", "name": "FROM", "text": "marker1" },
+        { "kind": "text", "name": "TO", "text": "marker2" }
+      ],
+      "code": "=W.ext.osmap.distance(@FROM,@TO)",
+      "parts": [
+        { "t": "label", "text": "📏 distance from marker" },
+        { "t": "arg", "kind": "text", "name": "FROM", "text": "marker1" },
+        { "t": "label", "text": "to marker" },
+        { "t": "arg", "kind": "text", "name": "TO", "text": "marker2" },
+        { "t": "label", "text": "(m)" }
+      ]
+    },
+    {
+      "type": "osmap_zoom_in",
+      "kind": "command",
+      "message": "➕ zoom in map",
+      "args": [],
+      "code": "W.ext.osmap.zoomIn();",
+      "parts": [ { "t": "label", "text": "➕ zoom in map" } ]
+    },
+    {
+      "type": "osmap_zoom_out",
+      "kind": "command",
+      "message": "➖ zoom out map",
+      "args": [],
+      "code": "W.ext.osmap.zoomOut();",
+      "parts": [ { "t": "label", "text": "➖ zoom out map" } ]
+    },
+    {
+      "type": "osmap_fit",
+      "kind": "command",
+      "message": "🔍 zoom map to show all markers",
+      "args": [],
+      "code": "W.ext.osmap.fitMarkers();",
+      "parts": [ { "t": "label", "text": "🔍 zoom map to show all markers" } ]
+    },
+    {
+      "type": "osmap_clear",
+      "kind": "command",
+      "message": "🧹 clear all markers, circles and lines",
+      "args": [],
+      "code": "W.ext.osmap.clear();",
+      "parts": [ { "t": "label", "text": "🧹 clear all markers, circles and lines" } ]
+    },
+    {
+      "type": "osmap_on_click",
+      "kind": "hat",
+      "message": "🗺 when map is clicked do %1",
+      "args": [
+        { "kind": "statement", "name": "DO" }
+      ],
+      "code": "W.ext.osmap.onMapClick(async function(lat,lng){\n%DO});",
+      "parts": [
+        { "t": "label", "text": "🗺 when map is clicked do" },
+        { "t": "arg", "kind": "statement", "name": "DO" }
+      ]
+    },
+    {
+      "type": "osmap_click_lat",
+      "kind": "value",
+      "output": "Number",
+      "message": "🗺 last clicked latitude",
+      "args": [],
+      "code": "=W.ext.osmap.clickLat()",
+      "parts": [ { "t": "label", "text": "🗺 last clicked latitude" } ]
+    },
+    {
+      "type": "osmap_click_lng",
+      "kind": "value",
+      "output": "Number",
+      "message": "🗺 last clicked longitude",
+      "args": [],
+      "code": "=W.ext.osmap.clickLng()",
+      "parts": [ { "t": "label", "text": "🗺 last clicked longitude" } ]
+    },
+    {
+      "type": "osmap_on_marker",
+      "kind": "hat",
+      "message": "📍 when marker %1 is clicked do %2",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "marker1" },
+        { "kind": "statement", "name": "DO" }
+      ],
+      "code": "W.ext.osmap.onMarkerClick(@ID,async function(name){\n%DO});",
+      "parts": [
+        { "t": "label", "text": "📍 when marker" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "marker1" },
+        { "t": "label", "text": "is clicked do" },
+        { "t": "arg", "kind": "statement", "name": "DO" }
+      ]
+    },
+    {
+      "type": "osmap_last_marker",
+      "kind": "value",
+      "output": "String",
+      "message": "📍 last clicked marker name",
+      "args": [],
+      "code": "=W.ext.osmap.lastMarkerName()",
+      "parts": [ { "t": "label", "text": "📍 last clicked marker name" } ]
+    },
+    {
+      "type": "osmap_on_close",
+      "kind": "hat",
+      "message": "🗺 when map close is clicked do %1",
+      "args": [
+        { "kind": "statement", "name": "DO" }
+      ],
+      "code": "W.ext.osmap.onClose(async function(){\n%DO});",
+      "parts": [
+        { "t": "label", "text": "🗺 when map close is clicked do" },
+        { "t": "arg", "kind": "statement", "name": "DO" }
+      ]
+    },
+    {
+      "type": "osmap_is_open",
+      "kind": "value",
+      "output": "Boolean",
+      "message": "🗺 map is open",
+      "args": [],
+      "code": "=W.ext.osmap.isOpen()",
+      "parts": [ { "t": "label", "text": "🗺 map is open" } ]
+    },
+    {
+      "type": "osmap_zoom",
+      "kind": "value",
+      "output": "Number",
+      "message": "🗺 map zoom level",
+      "args": [],
+      "code": "=W.ext.osmap.zoom()",
+      "parts": [ { "t": "label", "text": "🗺 map zoom level" } ]
+    },
+    {
+      "type": "osmap_marker_count",
+      "kind": "value",
+      "output": "Number",
+      "message": "📍 number of markers",
+      "args": [],
+      "code": "=W.ext.osmap.markerCount()",
+      "parts": [ { "t": "label", "text": "📍 number of markers" } ]
+    },
+    {
+      "type": "osmap_marker_exists",
+      "kind": "value",
+      "output": "Boolean",
+      "message": "📍 marker %1 exists",
+      "args": [
+        { "kind": "text", "name": "ID", "text": "marker1" }
+      ],
+      "code": "=W.ext.osmap.markerExists(@ID)",
+      "parts": [
+        { "t": "label", "text": "📍 marker" },
+        { "t": "arg", "kind": "text", "name": "ID", "text": "marker1" },
+        { "t": "label", "text": "exists" }
+      ]
+    },
+    {
+      "type": "osmap_gps_lat",
+      "kind": "value",
+      "output": "Number",
+      "message": "📍 my GPS latitude",
+      "args": [],
+      "code": "=W.ext.osmap.gpsLat()",
+      "parts": [ { "t": "label", "text": "📍 my GPS latitude" } ]
+    },
+    {
+      "type": "osmap_gps_lng",
+      "kind": "value",
+      "output": "Number",
+      "message": "📍 my GPS longitude",
+      "args": [],
+      "code": "=W.ext.osmap.gpsLng()",
+      "parts": [ { "t": "label", "text": "📍 my GPS longitude" } ]
+    },
+    {
+      "type": "osmap_last_error",
+      "kind": "value",
+      "output": "String",
+      "message": "⚠ last map error text",
+      "args": [],
+      "code": "=W.ext.osmap.lastErrorText()",
+      "parts": [ { "t": "label", "text": "⚠ last map error text" } ]
+    }
+  ]
+}
